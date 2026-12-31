@@ -1,6 +1,6 @@
 import { Heading } from "@/components/Heading";
 import { Fragment } from "react";
-import { getContent, getCopy } from "@/lib/content";
+import { getContent, getCopy, withCount } from "@/lib/content";
 import Link from "next/link";
 import { Explore } from "@/components/Explore";
 import { Phone } from "@/components/Phone";
@@ -90,7 +90,8 @@ export default async function ServicesPage() {
             </p>
           </Platforms>
           <p className="small fine">
-            {t.freeMeansNoManagementFee} <Link href="/plans#promise">{t.seeTheFullPromise}</Link>
+            {await withCount(t.freeMeansNoManagementFee)}{" "}
+            <Link href="/plans#promise">{t.seeTheFullPromise}</Link>
           </p>
         </div>
       </section>
@@ -125,10 +126,9 @@ export default async function ServicesPage() {
             className="mt-s"
             style={{ display: "flex", flexWrap: "wrap", gap: "14px 24px", alignItems: "center" }}
           >
-            <Link href="/qualify" className="btn">
-              {t.checkIfYouQualify}
+            <Link href="/contact" className="btn">
+              {t.bookAFreeCall}
             </Link>
-            <Link href="/contact">{t.orBookACall}</Link>
           </p>
         </div>
       </section>

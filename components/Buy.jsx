@@ -16,6 +16,7 @@ import {
   hasPromise,
   midSentence,
   money,
+  paidTo,
   payment,
   planForSpend,
   promisedLeads,
@@ -26,7 +27,7 @@ import { freshWant, jobWord, keepAnswers, savedWant } from "@/lib/want";
 export const NextSteps = () => (
   <ol className="after">
     {[
-      ["We send your agreement", "The plan, the price and the lead promise, in writing."],
+      ["We send your agreement", "The plan, the price and our promise, in writing."],
       [
         "We collect your papers",
         "Your license, insurance and account access. We tell you exactly what to send.",
@@ -44,6 +45,9 @@ export const NextSteps = () => (
     ))}
   </ol>
 );
+
+/** Each step has its own address, so the Back button of the browser goes one step back. */
+const stepHashes = ["", "#details", "#check"];
 
 const stepNames = ["Your goal and plan", "Your details", "Check and order"];
 
@@ -72,7 +76,7 @@ export function Buy({ settings, start, live }) {
     ["license", "I have the license my state requires, or I don’t need one"],
     ["insurance", "I have business liability insurance"],
     ["calls", "Someone can answer calls during business hours"],
-    ["spend", `I can spend ${money(spend)} a month on ads, paid to Google or Meta`],
+    ["spend", `I can spend ${money(spend)} a month on ads, paid to ${paidTo(plan.id)}`],
   ];
   const bestPlan = goal ? planForSpend(settings, goal.spend) : plan;
   useEffect(() => {
@@ -94,7 +98,19 @@ export function Buy({ settings, start, live }) {
       window.scrollTo({ top: 0 });
     }
   }, [step, order]);
+  useEffect(() => {
+    if (location.hash) history.replaceState(history.state, "", location.pathname + location.search);
+    const back = () => {
+      moved.current = true;
+      setError("");
+      setStep(Math.max(0, stepHashes.indexOf(location.hash)));
+    };
+    addEventListener("popstate", back);
+    return () => removeEventListener("popstate", back);
+  }, []);
   const go = (value) => {
+    if (value < step) return history.go(value - step);
+    history.pushState(null, "", stepHashes[value]);
     moved.current = true;
     setError("");
     setStep(value);
@@ -118,25 +134,29 @@ export function Buy({ settings, start, live }) {
     if (step === 0 && !trade) return setError("Choose your kind of business first.");
     if (step === 0 && trade && hasPromise(trade) && !goal)
       return setError("Tell us how many of 10 people say yes. A guess is fine.");
-    if (step === 0 && !leads) return setError("We set your number on a call first. Book one below.");
+    if (step === 0 && !leads)
+      return setError("For your kind of business, we talk first. Book a free call below.");
     if (step === 0)
       return checks.every(([id]) => ticks[id])
         ? go(1)
         : setError(
             "Tick all four to buy online. If one isn’t true yet, book a call and we’ll help you get ready.",
           );
-    const problem = person.company.trim()
+    const [problem, field] = person.company.trim()
       ? person.name.trim()
         ? /^\S+@\S+\.\S+$/.test(person.email)
           ? person.phone.replace(/\D/g, "").replace(/^1/, "").length !== 10
-            ? "Enter a 10-digit phone number."
+            ? ["Enter a 10-digit phone number.", "tel"]
             : /^\d{5}$/.test(person.zip)
-              ? ""
-              : "Enter a 5-digit ZIP code."
-          : "Check your email address."
-        : "Add your name."
-      : "Add your business name.";
-    if (problem) return setError(problem);
+              ? [""]
+              : ["Enter a 5-digit ZIP code.", "postal-code"]
+          : ["Check your email address.", "email"]
+        : ["Add your name.", "name"]
+      : ["Add your business name.", "organization"];
+    if (problem) {
+      event.target.querySelector(`[autocomplete="${field}"]`)?.focus();
+      return setError(problem);
+    }
     const saved = readVisitor();
     saveVisitor({
       name: person.name,
@@ -168,7 +188,7 @@ export function Buy({ settings, start, live }) {
             {plan.name}
             {", with a promise of "}
             {leads}
-            {" leads in 100 days. "}
+            {" new calls in 100 days. "}
             <strong>You haven’t been charged.</strong>
             {" We’ll email "}
             {person.email}
@@ -245,7 +265,10 @@ export function Buy({ settings, start, live }) {
           <dd>$0</dd>
         </div>
         <div>
-          <dt>Ads, paid to Google or Meta</dt>
+          <dt>
+            {"Ads, paid to "}
+            {paidTo(plan.id)}
+          </dt>
           <dd>{money(spend)}/mo</dd>
         </div>
       </dl>
@@ -254,7 +277,7 @@ export function Buy({ settings, start, live }) {
           <>
             <strong>
               {leads}
-              {" leads"}
+              {" new calls"}
             </strong>
             {" promised in 100 days, for "}
             {midSentence(trade.name)}
@@ -263,9 +286,9 @@ export function Buy({ settings, start, live }) {
             {" a month in ads."}
           </>
         ) : trade ? (
-          <>We set your lead number on a call, before you pay.</>
+          <>We talk first and tell you what we can promise, before you pay.</>
         ) : (
-          <>Tell us your goal to see your lead promise.</>
+          <>Tell us your goal to see how many new calls we promise.</>
         )}
       </p>
       <details className="more">
@@ -280,6 +303,14 @@ export function Buy({ settings, start, live }) {
         </ul>
       </details>
     </aside>
+  );
+  const brief = (
+    <p className="brief">
+      {plan.name}
+      {" plan: "}
+      <strong>{money(pay.dueToday)}</strong>
+      {" to start"}
+    </p>
   );
   return (
     <div className="buy">
@@ -300,15 +331,16 @@ export function Buy({ settings, start, live }) {
           </li>
         ))}
       </ol>
-      <div className="cols2">
+      <div className={step < 2 ? "cols2 early" : "cols2"}>
         <div className="card">
           {step === 0 && (
             <form onSubmit={submit}>
+              {brief}
               <h1 ref={headingRef} tabIndex={-1} style={{ outline: "none" }}>
                 What do you want to grow?
               </h1>
               <p style={{ marginTop: 8 }}>
-                Tell us your goal. We’ll work out the leads, the ad spend and the package.
+                Tell us your goal. We’ll work out the new calls, the ad budget and the package.
               </p>
               <TradeSelect
                 settings={settings}
@@ -395,12 +427,13 @@ export function Buy({ settings, start, live }) {
                 </>
               )}
               <p style={{ marginTop: 14, textAlign: "center" }}>
-                <Link href="/qualify">Not sure which plan? Answer a few questions</Link>
+                <Link href="/find-your-plan">Not sure which plan? Answer a few questions</Link>
               </p>
             </form>
           )}
           {step === 1 && (
             <form onSubmit={submit} noValidate>
+              {brief}
               <h1 ref={headingRef} tabIndex={-1} style={{ outline: "none" }}>
                 Tell us about your business
               </h1>
@@ -486,10 +519,10 @@ export function Buy({ settings, start, live }) {
                 </button>
               </p>
               <div className="pout">
-                <p>Your lead promise</p>
+                <p>We promise you</p>
                 <p className="score">
                   {leads}
-                  {" leads"}
+                  {" new calls"}
                 </p>
                 <p>
                   <strong>in 100 days</strong>
@@ -527,7 +560,10 @@ export function Buy({ settings, start, live }) {
                 />
                 <span>
                   {"I agree to these monthly charges and terms, and to the "}
-                  <Link href="/terms">website terms</Link>.
+                  <Link href="/terms" target="_blank" rel="noopener">
+                    website terms
+                  </Link>
+                  .
                 </span>
               </label>
               {error && (

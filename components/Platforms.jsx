@@ -6,9 +6,18 @@ import { Explore } from "@/components/Explore";
 import { Phone } from "@/components/Phone";
 
 const platforms = [
-  { id: "lsa", name: "Local Services Ads", line: "Shown above the other results. You pay per lead." },
+  {
+    id: "lsa",
+    name: "Local Services Ads",
+    line: "Shown above the other results. You pay when someone calls or messages you.",
+  },
   { id: "search", name: "Google Search", line: "Be there when someone looks for the exact job you want." },
   { id: "maps", name: "Google Maps", line: "Your reviews, hours and a call button on the map." },
+  {
+    id: "chatgpt",
+    name: "ChatGPT ads",
+    line: "Your ad under the answer when someone asks ChatGPT for help.",
+  },
   {
     id: "ai",
     name: "AI search",

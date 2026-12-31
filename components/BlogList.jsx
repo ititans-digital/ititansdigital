@@ -44,8 +44,8 @@ export async function BlogOffer() {
         </Heading>
         <p className="lead">{t.answerAFewQuestions}</p>
         <p className="mt-s">
-          <Link href="/qualify" className="btn">
-            {t.checkIfYouQualify}
+          <Link href="/contact" className="btn">
+            {t.bookAFreeCall}
           </Link>
         </p>
       </div>

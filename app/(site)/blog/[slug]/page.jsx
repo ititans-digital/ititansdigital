@@ -125,8 +125,8 @@ export default async function PostPage({ params }) {
               <div className="post-offer purple">
                 <strong>{t.wantMoreCalls}</strong>
                 <p>{t.answerAFewQuestions}</p>
-                <Link href="/qualify" className="btn">
-                  {t.checkIfYouQualify}
+                <Link href="/contact" className="btn">
+                  {t.bookAFreeCall}
                 </Link>
               </div>
               <CopyLink text={t.copyLink} done={t.linkCopied} />

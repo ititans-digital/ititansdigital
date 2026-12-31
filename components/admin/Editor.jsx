@@ -35,7 +35,7 @@ const ownName = (item) =>
     ? item.find((cell) => typeof cell === "string" && cell)
     : item &&
       typeof item === "object" &&
-      (item.name || item.nav || item.title || item.heading || item.from || item.id);
+      (item.client || item.name || item.nav || item.title || item.heading || item.from || item.id);
 
 const nameOf = (item, index) => ownName(item) || `Item ${index + 1}`;
 
@@ -211,7 +211,18 @@ const longFields = new Set([
   "terms",
   "css",
 ]);
-const pictureFields = new Set(["logo", "logoLight", "icon", "appleIcon", "picture", "poster", "shareImage"]);
+const pictureFields = new Set([
+  "logo",
+  "logoLight",
+  "icon",
+  "appleIcon",
+  "picture",
+  "pictureSmall",
+  "dashboard",
+  "dashboardSmall",
+  "poster",
+  "shareImage",
+]);
 const colorFields = new Set(Object.keys(design.colors));
 const dateFields = new Set(["start", "end", "costsUpdated"]);
 

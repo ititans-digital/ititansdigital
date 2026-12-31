@@ -1,9 +1,9 @@
 import { Heading } from "@/components/Heading";
-import { getContent, getCopy } from "@/lib/content";
+import { getContent, getCopy, withCount } from "@/lib/content";
 import Link from "next/link";
 import { Compare } from "@/components/Compare";
 import { Faq } from "@/components/Faq";
-import { HowItWorks } from "@/components/HowItWorks";
+import { EasySteps } from "@/components/EasySteps";
 import { PlansGrid } from "@/components/PlansGrid";
 import { Arrange } from "@/components/Arrange";
 import { PageSchema } from "@/components/PageSchema";
@@ -28,7 +28,7 @@ export default async function PlansPage() {
           </Heading>
         }
       >
-        <Link href="/qualify">
+        <Link href="/find-your-plan">
           <strong>{t.notSureSeeWhichPlan}</strong>
         </Link>
         {" \u00a0 "}
@@ -73,7 +73,7 @@ export default async function PlansPage() {
             <li>{t.theFirstMonthIsNon}</li>
             <li>{t.youPayAdSpendDirectly}</li>
             <li>{t.yourLeadPromiseComesFrom}</li>
-            <li>{t.ifWeDontHaveA}</li>
+            <li>{await withCount(t.ifWeDontHaveA)}</li>
           </ul>
         </div>
       </section>
@@ -84,7 +84,7 @@ export default async function PlansPage() {
           </Heading>
           <p className="lead">{t.theSameWordsAreIn}</p>
           <dl className="grid mt" style={{ "--min": "300px", gap: "28px 40px" }}>
-            {t.promiseTerms.map(([title, text]) => (
+            {(await withCount(t.promiseTerms)).map(([title, text]) => (
               <div key={title}>
                 <dt>
                   <Heading level={3} at="plans.promisePoints">
@@ -95,15 +95,14 @@ export default async function PlansPage() {
               </div>
             ))}
           </dl>
-          <p className="mt-s">{t.yourNumberComesFromYour}</p>
           <p className="mt">
-            <Link href="/qualify" className="btn">
-              {t.checkIfYouQualify}
+            <Link href="/contact" className="btn">
+              {t.bookAFreeCall}
             </Link>
           </p>
         </div>
       </section>
-      <HowItWorks key="steps" />
+      <EasySteps key="steps" explore={false} />
       <Faq key="faq" at="plans.questionsOwnersAskUs" title={t.questionsOwnersAskUs} list={faqs.owner} />
       <PageSchema path="/plans" />
     </Arrange>

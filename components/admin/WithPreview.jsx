@@ -25,6 +25,8 @@ export function WithPreview({ src, linked, children }) {
   const paneRef = useRef(null);
   const frameRef = useRef(null);
   const spotRef = useRef(null);
+  // Heading options changed while the preview was loading
+  const waitingRef = useRef(new Set());
   const [isWide, setIsWide] = useState(false);
   const [look, setLook] = useState("phone");
   const [pane, setPane] = useState([0, 0]);
@@ -73,9 +75,28 @@ export function WithPreview({ src, linked, children }) {
       view.scrollTo({ top: view.scrollY + top - view.innerHeight / 3, behavior: "instant" });
   };
 
+  const showHeading = (target) => {
+    if (frameRef.current?.contentDocument?.readyState !== "complete") {
+      waitingRef.current.add(target);
+      return;
+    }
+    show(target);
+    const { heading } = target.dataset;
+    const box = spotRef.current?.node.parentElement?.closest("h1, h2, h3, h4, h5, h6, [data-as]");
+    if (box && heading !== "level")
+      Object.assign(
+        box.style,
+        { [heading === "size" ? "fontSize" : "textAlign"]: "" },
+        headingStyle({ [heading]: target.value }),
+      );
+  };
+
   /** A click on a text in the preview opens its field, and never leaves the page. */
   const listen = () => {
     if (!linked) return;
+    const waiting = [...waitingRef.current];
+    waitingRef.current.clear();
+    waiting.filter((target) => target.isConnected).forEach(showHeading);
     frameRef.current.contentDocument?.addEventListener(
       "click",
       (event) => {
@@ -106,19 +127,11 @@ export function WithPreview({ src, linked, children }) {
         className="edit"
         onFocus={(event) => show(event.target)}
         onInput={({ target }) => {
-          const { heading } = target.dataset;
-          if (heading) show(target);
-          const spot = spotRef.current;
-          if (heading) {
-            const box = spot?.node.parentElement?.closest("h1, h2, h3, h4, h5, h6, [data-as]");
-            if (box && heading !== "level")
-              Object.assign(
-                box.style,
-                { [heading === "size" ? "fontSize" : "textAlign"]: "" },
-                headingStyle({ [heading]: target.value }),
-              );
+          if (target.dataset.heading) {
+            showHeading(target);
             return;
           }
+          const spot = spotRef.current;
           if (spot?.live && target.value.trim()) spot.node.data = target.value;
         }}
       >

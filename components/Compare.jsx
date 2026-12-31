@@ -80,9 +80,9 @@ export function Compare({ plans }) {
           ))}
           <tr className="g leads">
             <th colSpan={5} scope="colgroup">
-              <b>Leads promised in 100 days</b>
+              <b>New calls we promise in 100 days</b>
               <span>
-                {"It depends on your kind of business and your ad spend. "}
+                {"It depends on what you do and your ad budget. "}
                 <a href="#plans">See your number</a>
               </span>
             </th>

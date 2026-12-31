@@ -1,9 +1,10 @@
 /** @jsxImportSource @/lib/wording */
+import Link from "next/link";
 import { Heading } from "@/components/Heading";
 import { getContent, getCopy } from "@/lib/content";
 import { Explore } from "@/components/Explore";
 import { Video } from "@/components/Video";
-export const Story = async ({ story }) => {
+export const Story = async ({ story, explore = true }) => {
   const t = await getCopy("story");
   const { services } = await getContent();
   return (
@@ -32,9 +33,11 @@ export const Story = async ({ story }) => {
           </>
         )}
         <p className="result-line">{story.result}</p>
-        <p className="mt-s">
-          <Explore to="/plans" />
-        </p>
+        {explore && (
+          <p className="mt-s">
+            <Explore to="/plans" />
+          </p>
+        )}
       </div>
     </article>
   );
@@ -54,6 +57,39 @@ export const Clips = ({ list, feed }) => (
     ))}
   </div>
 );
+
+/** One full story, then the rest as short clips, for the home page. */
+export const HomeStories = async ({ title, at }) => {
+  const t = await getCopy("story");
+  const { stories } = await getContent();
+  if (!stories.length) return null;
+  return (
+    <section className="band">
+      <div className="wrap">
+        <Heading level={2} at={at}>
+          {title}
+        </Heading>
+        <p className="lead">{t.watchWhatTheySay}</p>
+        <div className="mt">
+          <Story story={stories[0]} explore={false} />
+        </div>
+        <Heading level={3} at="story.andPlentyMore" style={{ fontSize: 30, marginTop: 44 }}>
+          {t.andPlentyMore}
+        </Heading>
+        <Clips list={stories.slice(1)} />
+        <p
+          className="mt-s"
+          style={{ display: "flex", flexWrap: "wrap", gap: "14px 24px", alignItems: "center" }}
+        >
+          <Explore to="/plans" />
+          <Link href="/results">
+            <strong>{t.seeEveryStory}</strong>
+          </Link>
+        </p>
+      </div>
+    </section>
+  );
+};
 
 /** Three full stories, then the rest as short clips. */
 export const AllStories = async ({ title, at, look }) => {

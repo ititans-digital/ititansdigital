@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { OfficeAddress } from "@/components/OfficeAddress";
 import { getContent, getCopy } from "@/lib/content";
 import { fill } from "@/lib/text";
 
@@ -29,7 +30,7 @@ export async function Footer() {
               <br />
               <a href={`mailto:${site.email}`}>{site.email}</a>
               <br />
-              {site.place}
+              <OfficeAddress site={site} />
             </p>
           </div>
           <Links

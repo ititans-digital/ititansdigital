@@ -3,11 +3,13 @@ import { fill } from "@/lib/text";
 import { getContent, getCopy } from "@/lib/content";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Explore } from "@/components/Explore";
 import { Faq } from "@/components/Faq";
 import { FreeChecks } from "@/components/FreeChecks";
-import { HowItWorks } from "@/components/HowItWorks";
+import { EasySteps } from "@/components/EasySteps";
 import { OwnPage } from "@/components/OwnPage";
 import { PlansGrid } from "@/components/PlansGrid";
+import { Portfolio } from "@/components/Portfolio";
 import { PromiseBox } from "@/components/Promise";
 import { OneStory } from "@/components/Story";
 import { ThreeJobs } from "@/components/ThreeJobs";
@@ -15,7 +17,7 @@ import { Value } from "@/components/Value";
 import { Arrange } from "@/components/Arrange";
 import { PageSchema } from "@/components/PageSchema";
 import { pageMeta } from "@/lib/metadata";
-import { findTrade, hasPromise, midSentence, money } from "@/lib/pricing";
+import { midSentence } from "@/lib/pricing";
 import { storyFor } from "@/lib/stories";
 import { groupWords } from "@/lib/words";
 const findIndustry = async (params) => {
@@ -41,25 +43,6 @@ const googleNotes = (t, industry, group) =>
     ...group.notes,
   ].filter(Boolean);
 
-/** Shown when we have no lead cost we trust for this kind of business. */
-const NoNumberYet = async ({ who }) => {
-  const t = await getCopy("industry");
-  const { settings } = await getContent();
-  return (
-    <div className="card">
-      <Heading level={2} at="industry.straightNumbersFirst" style={{ fontSize: 32 }}>
-        {t.straightNumbersFirst}
-      </Heading>
-      <p className="mt-s">{fill(t.weDontHaveALead, { who })}</p>
-      <p className="mt-s">{fill(t.plansStartAtAMonth, { amount: money(settings.baseMinimum) })}</p>
-      <p className="mt-s">
-        <Link href="/contact" className="btn solid">
-          {t.bookAFreeCall}
-        </Link>
-      </p>
-    </div>
-  );
-};
 export default async function IndustryPage({ params }) {
   const t = await getCopy("industry");
   const { faqs, industryGroups, ownPages, settings, stories } = await getContent();
@@ -71,9 +54,9 @@ export default async function IndustryPage({ params }) {
     notFound();
   }
   const group = industryGroups.find((item) => item.id === industry.group);
+  const cases = (await getCopy("portfolio")).cases.filter((item) => item.industryGroup === industry.group);
   const { many } = groupWords(industry.group);
   const { id, who, nav, jobs } = industry;
-  const promised = hasPromise(findTrade(settings, id));
   /** Puts this kind of business on the drawn phone screens. */
   const look = {
     q: `${midSentence(nav)} near me`,
@@ -93,8 +76,8 @@ export default async function IndustryPage({ params }) {
             </Heading>
             <p style={{ fontSize: 21, marginTop: 22, maxWidth: "34em" }}>{industry.intro}</p>
             <p style={{ marginTop: 28 }}>
-              <Link href="/qualify" className="btn">
-                {t.checkIfYouQualify}
+              <Link href="/contact" className="btn">
+                {t.bookAFreeCall}
               </Link>
             </p>
             <p style={{ marginTop: 16 }}>
@@ -102,19 +85,15 @@ export default async function IndustryPage({ params }) {
             </p>
           </div>
           <div>
-            {promised ? (
-              <PromiseBox
-                settings={settings}
-                trade={id}
-                title={
-                  <Heading level={2} at="industry.ourPromiseTo">
-                    {fill(t.ourPromiseTo, { who })}
-                  </Heading>
-                }
-              />
-            ) : (
-              <NoNumberYet who={who} />
-            )}
+            <PromiseBox
+              settings={settings}
+              trade={id}
+              title={
+                <Heading level={2} at="industry.ourPromiseTo">
+                  {fill(t.ourPromiseTo, { who })}
+                </Heading>
+              }
+            />
           </div>
         </div>
       </section>
@@ -160,6 +139,27 @@ export default async function IndustryPage({ params }) {
           <Value settings={settings} trade={id} />
         </div>
       </section>
+      {cases.length > 0 && (
+        <section key="results" className="band night" id="results">
+          <div className="wrap">
+            <Heading level={2} at="industry.realClientRealNumbers">
+              {t.realClientRealNumbers}
+            </Heading>
+            <p className="lead">{t.straightFromAccount}</p>
+            <Portfolio list={cases} />
+            <p className="small st-end">{t.clientsPrivate}</p>
+            <p
+              className="mt-s"
+              style={{ display: "flex", flexWrap: "wrap", gap: "14px 24px", alignItems: "center" }}
+            >
+              <Explore to="/plans" />
+              <Link href="/results">
+                <strong>{t.seeAllClientResults}</strong>
+              </Link>
+            </p>
+          </div>
+        </section>
+      )}
       <OneStory key="story" story={storyFor(stories, id)} />
       <section key="google" className="band">
         <div className="wrap split">
@@ -189,7 +189,7 @@ export default async function IndustryPage({ params }) {
         </div>
       </section>
       <FreeChecks key="checks" look={look} plans="#plans" />
-      {promised && <HowItWorks key="steps" />}
+      <EasySteps key="steps" look={look} />
       <PlansGrid
         key="plans"
         title={
@@ -199,7 +199,7 @@ export default async function IndustryPage({ params }) {
         }
         trade={id}
       >
-        <Link href="/qualify">
+        <Link href="/find-your-plan">
           <strong>{t.notSureSeeWhichPlan}</strong>
         </Link>
         {" \u00a0 "}
@@ -224,8 +224,8 @@ export default async function IndustryPage({ params }) {
           </Heading>
           <p className="lead">{t.itTakesAboutTwoMinutes}</p>
           <p className="mt-s">
-            <Link href="/qualify" className="btn">
-              {t.checkIfYouQualify}
+            <Link href="/contact" className="btn">
+              {t.bookAFreeCall}
             </Link>
           </p>
         </div>

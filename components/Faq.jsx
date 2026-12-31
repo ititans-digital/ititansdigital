@@ -1,13 +1,15 @@
 import { Heading } from "@/components/Heading";
+import { withCount } from "@/lib/content";
 
-export const Faq = ({ title, list, at, look }) => (
+/** {count} in an answer becomes the number of kinds of business with a promise. */
+export const Faq = async ({ title, list, at, look }) => (
   <section className="band">
     <div className="wrap split">
       <Heading level={2} at={at} look={look} style={{ flexBasis: 280 }}>
         {title}
       </Heading>
       <div className="faq" style={{ flexGrow: 1.8 }}>
-        {list.map(([question, answer]) => (
+        {(await withCount(list)).map(([question, answer]) => (
           <details key={question}>
             <summary>{question}</summary>
             <p>{answer}</p>

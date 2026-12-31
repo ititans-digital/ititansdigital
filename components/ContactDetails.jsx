@@ -1,4 +1,5 @@
 /** @jsxImportSource @/lib/wording */
+import { OfficeAddress } from "@/components/OfficeAddress";
 import { getContent, getCopy } from "@/lib/content";
 const Drawing = ({ children, ...props }) => (
   <svg
@@ -39,7 +40,9 @@ export const ContactDetails = async () => {
         <circle cx="12" cy="10" r="2.5" />
       </Drawing>
       <dt>{t.office}</dt>
-      <dd>{site.place}</dd>
+      <dd>
+        <OfficeAddress site={site} />
+      </dd>
       <Drawing>
         <circle cx="12" cy="12" r="9" />
         <path d="M12 7v5l3 3" />

@@ -294,7 +294,7 @@ export function Tool({ tool, settings, trade, adPage }) {
     track("result_viewed", { tool, trade: updated.trade ?? "" });
   };
   const planLink = (
-    <Link className="btn wide" href="/qualify">
+    <Link className="btn wide" href="/find-your-plan">
       See which plan fits
     </Link>
   );
@@ -438,7 +438,7 @@ export function Tool({ tool, settings, trade, adPage }) {
               setToken(reply.token);
               saveVisitor({ name: person.name, email: person.email });
               moved.current = true;
-              setStage("phone");
+              setStage(reply.token ? "phone" : "done");
             }}
             style={{ marginTop: 28, borderTop: "1px solid var(--line)", paddingTop: 24 }}
           >
@@ -485,7 +485,7 @@ export function Tool({ tool, settings, trade, adPage }) {
               </button>
             </p>
             <p style={{ textAlign: "center", marginTop: 14 }}>
-              <Link href="/qualify">Skip this and see which plan fits</Link>
+              <Link href="/find-your-plan">Skip this and see which plan fits</Link>
             </p>
           </form>
         )}
@@ -539,6 +539,10 @@ export function Tool({ tool, settings, trade, adPage }) {
         )}
         {stage === "done" && (
           <div style={{ marginTop: 28 }}>
+            <p className="result-line" role="status" style={{ marginBottom: 18 }}>
+              {"Done. We’re sending it to "}
+              {person.email}.
+            </p>
             {planLink}
             <p className="small" style={{ marginTop: 12, textAlign: "center" }}>
               Your answers carry over.

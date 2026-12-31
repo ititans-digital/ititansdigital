@@ -122,13 +122,13 @@ export function Grow({ settings }) {
         <p className="result-line">
           {hasPromise(info) ? (
             <>
-              <strong>You get a lead promise in writing.</strong>
+              <strong>We promise you new calls, in writing.</strong>
               {
-                " The number comes from your kind of business and your ad spend. If we miss it, you pay no management fee until the leads arrive. You still pay for your ads. We’ll work out your number on the call."
+                " The number depends on what you do and your ad budget. If we miss it, you don’t pay our fee until the calls come in. You still pay for your ads. We’ll work out your number when we talk."
               }
             </>
           ) : (
-            "We’ll set your lead number with you on the call, before you pay anything."
+            "When we talk, we’ll tell you what we can promise, before you pay anything."
           )}
         </p>
         <p className="mt-s">
@@ -246,7 +246,7 @@ export function Grow({ settings }) {
               </p>
             )}
             <p className="mt-s">
-              <button className="btn solid wide">Show my number</button>
+              <button className="btn solid wide">See how much I could make</button>
             </p>
             {backButton}
           </form>

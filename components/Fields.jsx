@@ -30,8 +30,15 @@ export const Field = ({ label, note, children }) => (
 export const Trap = ({ set }) => (
   <div className="trap" aria-hidden="true">
     <label>
-      Website
-      <input tabIndex={-1} autoComplete="off" onChange={(event) => set(event.target.value)} />
+      Leave this empty
+      <input
+        name="hp"
+        tabIndex={-1}
+        autoComplete="off"
+        data-1p-ignore
+        data-lpignore="true"
+        onChange={(event) => set(event.target.value)}
+      />
     </label>
   </div>
 );
@@ -62,6 +69,7 @@ export const Progress = ({ at, of }) => (
 
 export const Slider = ({ value, min, max, step, show, label, onChange }) => (
   <div className="slide">
+    <output>{show(value)}</output>
     <input
       type="range"
       aria-label={label}
@@ -72,6 +80,5 @@ export const Slider = ({ value, min, max, step, show, label, onChange }) => (
       value={value}
       onChange={(event) => onChange(Number(event.target.value))}
     />
-    <output>{show(value)}</output>
   </div>
 );

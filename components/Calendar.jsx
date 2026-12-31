@@ -1,7 +1,7 @@
 /** @jsxImportSource @/lib/wording */
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Choices, Field, TextConsent, Trap } from "@/components/Fields";
 import { loadTimes, saveBooking } from "@/lib/api";
 import { useSiteData } from "@/components/SiteData";
@@ -13,12 +13,83 @@ const dayLabel = (date) =>
 const timeLabel = (date) =>
   new Date(date).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
 
+/** What is missing, and the field it is in. */
+const personProblem = ({ name, email, phone }) => {
+  if (!name.trim()) return ["Add your name.", "name"];
+  if (!/^\S+@\S+\.\S+$/.test(email)) return ["Check your email address.", "email"];
+  return phone.replace(/\D/g, "").replace(/^1/, "").length === 10
+    ? [""]
+    : ["Enter a 10-digit phone number.", "tel"];
+};
+
+/** The Calendly calendar, on our own page. `onBooked` is called once for each booking. */
+function Calendly({ url, plan, onBooked }) {
+  const frameRef = useRef(null);
+  const bookedRef = useRef(onBooked);
+  const last = useRef("");
+  const [address, setAddress] = useState("");
+  const [height, setHeight] = useState(640);
+  bookedRef.current = onBooked;
+  useEffect(() => {
+    const saved = readVisitor();
+    const link = new URL(url);
+    const details = {
+      embed_domain: location.host,
+      embed_type: "Inline",
+      hide_event_type_details: "1",
+      name: saved.name,
+      email: saved.email,
+      utm_source: "website",
+      utm_content: plan,
+    };
+    for (const [key, value] of Object.entries(details)) if (value) link.searchParams.set(key, value);
+    setAddress(link.href);
+    const listen = ({ origin, source, data }) => {
+      if (origin !== link.origin || source !== frameRef.current?.contentWindow) return;
+      if (data?.event === "calendly.page_height") {
+        const wanted = parseInt(data.payload?.height);
+        if (wanted > 200) setHeight(Math.min(1600, wanted));
+      }
+      const booking = data?.event === "calendly.event_scheduled" && data.payload?.invitee?.uri;
+      if (!booking || last.current === booking) return;
+      last.current = booking;
+      bookedRef.current();
+    };
+    addEventListener("message", listen);
+    return () => removeEventListener("message", listen);
+  }, [url]);
+  return (
+    <>
+      <p className="mt-s">30 minutes, free, on a video call.</p>
+      {address && (
+        <iframe
+          ref={frameRef}
+          className="cal"
+          title="Pick a time for your call"
+          src={address}
+          style={{ height }}
+        />
+      )}
+      <p className="small" style={{ marginTop: 10 }}>
+        {"Can’t see the calendar? "}
+        <a href={url} target="_blank" rel="noopener">
+          Open it in a new tab
+        </a>
+        .
+      </p>
+    </>
+  );
+}
+
 export function Calendar({ token, inPerson, plan, covers = true }) {
   const { site } = useSiteData();
   const [activeToken, setActiveToken] = useState(token);
   const [slots, setSlots] = useState(null);
   const [known, setKnown] = useState(!!token);
   const [booking, setBooking] = useState(null);
+  const [calendly, setCalendly] = useState("");
+  const [elsewhere, setElsewhere] = useState(false);
+  const boxRef = useRef(null);
   const [moving, setMoving] = useState(false);
   const [canMeet, setCanMeet] = useState(!!inPerson);
   const [rep, setRep] = useState("");
@@ -34,6 +105,7 @@ export function Calendar({ token, inPerson, plan, covers = true }) {
     const reply = await loadTimes(value);
     if (!reply.ok) return setError(reply.error ?? "");
     setSlots(reply.slots);
+    setCalendly(reply.calendly ?? "");
     setKnown(reply.known);
     setRep(reply.rep);
     setMinutes(reply.minutes);
@@ -70,6 +142,16 @@ export function Calendar({ token, inPerson, plan, covers = true }) {
         .find((item) => item.type === "timeZoneName")?.value,
     [],
   );
+  if (elsewhere)
+    return (
+      <div role="status">
+        <h2 style={{ fontSize: 32 }}>You’re booked.</h2>
+        <p className="mt-s">
+          Check your email. The time and the video link are in there, and so are the links to change or
+          cancel.
+        </p>
+      </div>
+    );
   if (booking && !moving) {
     const end = new Date(+new Date(booking.start) + 60000 * minutes).toISOString();
     const invite = `BEGIN:VCALENDAR\r
@@ -154,15 +236,16 @@ END:VCALENDAR`;
       </div>
     );
   }
+  const useOwn = !calendly || moving;
   return (
-    <div>
+    <div ref={boxRef}>
       <h3 style={{ fontSize: 25 }}>{moving ? "Pick a new time" : "Pick a time for your call"}</h3>
       {cancelled && (
         <p className="mt-s" role="status">
           Your call is cancelled. You can pick a new time below.
         </p>
       )}
-      {canMeet && (
+      {canMeet && useOwn && (
         <Choices
           label="How to meet"
           look="two"
@@ -174,14 +257,24 @@ END:VCALENDAR`;
           ]}
         />
       )}
+      {!useOwn && (
+        <Calendly
+          url={calendly}
+          plan={plan}
+          onBooked={() => {
+            setElsewhere(true);
+            saveBooking({ calendly: true, token: activeToken });
+          }}
+        />
+      )}
       {!slots && !error && <p className="mt-s">Loading times…</p>}
-      {slots && !days.length && (
+      {slots && useOwn && !days.length && (
         <p className="mt-s">
           {"No open times in the next three business days. Please call us at "}
           <a href={site.phoneHref}>{site.phone}</a>.
         </p>
       )}
-      {days.length > 0 && (
+      {useOwn && days.length > 0 && (
         <>
           <div className="days" role="group" aria-label="Day">
             {days.map(([name]) => (
@@ -195,7 +288,9 @@ END:VCALENDAR`;
                   setSlot("");
                 }}
               >
-                {name}
+                {name.split(", ")[0]}
+                <br />
+                {name.split(", ")[1]}
               </button>
             ))}
           </div>
@@ -257,13 +352,19 @@ END:VCALENDAR`;
           {error}
         </p>
       )}
-      {days.length > 0 && (
+      {useOwn && days.length > 0 && (
         <p style={{ marginTop: 20 }}>
           <button
             type="button"
             className="btn solid wide"
             disabled={!slot || busy}
             onClick={async () => {
+              const [problem, field] = known ? [""] : personProblem(person);
+              if (problem) {
+                setError(problem);
+                boxRef.current?.querySelector(`[autocomplete="${field}"]`)?.focus();
+                return;
+              }
               setBusy(true);
               setError("");
               const reply = await saveBooking({

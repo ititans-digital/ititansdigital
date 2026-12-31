@@ -2,21 +2,20 @@
 import { Heading } from "@/components/Heading";
 import { fill } from "@/lib/text";
 import { getContent, getCopy } from "@/lib/content";
-import { GetPlan, Goal, PromisePick } from "@/components/Promise";
-import { activeOffer, currentFee, longDate, money } from "@/lib/pricing";
+import { GetPlan, Goal, PlanCard, PlanPill, PromisePick } from "@/components/Promise";
+import { activeOffer, currentFee, longDate, money, paidTo } from "@/lib/pricing";
 
-const recommended = "core";
-async function PlanCard({ plan, previous, offer }) {
+async function OnePlan({ plan, previous, offer }) {
   const t = await getCopy("planCards");
   const { settings } = await getContent();
   const fee = currentFee(settings, plan);
-  const picked = plan.id === recommended;
+  const fit = { base: settings.baseMinimum, mins: settings.plans.map((item) => [item.id, item.minSpend]) };
   return (
-    <div id={`plan-${plan.id}`} className={picked ? "card plan pick" : "card plan"}>
+    <PlanCard id={plan.id} fit={fit}>
       <div>
         <Heading level={3} at="planCards.planNames">
           {plan.name}
-          {picked && <span className="pill">{t.recommended}</span>}
+          <PlanPill id={plan.id} fit={fit} text={t.recommended} />
         </Heading>
         <p className="tag">{plan.tagline}</p>
       </div>
@@ -30,18 +29,20 @@ async function PlanCard({ plan, previous, offer }) {
         )}
       </div>
       <p className="who">{plan.fit}</p>
-      <Goal plan={plan} share={settings.promiseShare} base={settings.baseMinimum} />
-      <p className="small">{fill(t.adSpendFromAMonth, { amount: money(plan.minSpend) })}</p>
+      <Goal plan={plan} share={settings.promiseShare} base={settings.baseMinimum} picker />
+      <p className="small">
+        {fill(t.adSpendFromAMonth, { amount: money(plan.minSpend), who: paidTo(plan.id) })}
+      </p>
       <ul>
         {previous && <li className="plus">{fill(t.everythingInPlus, { previous: previous.name })}</li>}
         {t.highlights[plan.id].map((item) => (
           <li key={item}>{item}</li>
         ))}
       </ul>
-      <GetPlan id={plan.id} main={picked}>
+      <GetPlan id={plan.id} fit={fit}>
         {fill(t.get, { plan: plan.name })}
       </GetPlan>
-    </div>
+    </PlanCard>
   );
 }
 
@@ -77,7 +78,7 @@ export async function PlansGrid({ title, trade, children }) {
         <PromisePick settings={settings} trade={trade} />
         <div className="grid mt" style={{ "--min": "250px" }}>
           {settings.plans.map((plan, index) => (
-            <PlanCard key={plan.id} plan={plan} previous={settings.plans[index - 1]} offer={offer} />
+            <OnePlan key={plan.id} plan={plan} previous={settings.plans[index - 1]} offer={offer} />
           ))}
         </div>
         <p className="mt-s">{children}</p>

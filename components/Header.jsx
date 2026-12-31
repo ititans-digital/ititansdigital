@@ -55,8 +55,8 @@ export async function Header() {
           )}
         </nav>
         <div className="acts">
-          <Link href="/contact">{navigation.callButton}</Link>
-          <Link href="/qualify" className="btn">
+          <a href={site.phoneHref}>{site.phone}</a>
+          <Link href="/contact" className="btn">
             {navigation.mainButton}
           </Link>
         </div>
@@ -77,7 +77,7 @@ export async function Header() {
               pageLink(item)
             ),
           )}
-          <Link href="/contact">{navigation.callButton}</Link>
+          <Link href="/contact">{navigation.mainButton}</Link>
         </Menu>
       </div>
     </header>

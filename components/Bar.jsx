@@ -1,15 +1,24 @@
 /** @jsxImportSource @/lib/wording */
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSiteData } from "@/components/SiteData";
 
 export function Bar() {
   const { site, navigation } = useSiteData();
-  return /(qualify|booking|calculator|buy|tools[/-])/.test(usePathname()) ? null : (
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const check = () => setScrolled(scrollY > 1.1 * innerHeight);
+    check();
+    addEventListener("scroll", check, { passive: true });
+    return () => removeEventListener("scroll", check);
+  }, []);
+  const hidden = /(find-your-plan|contact|booking|calculator|buy|tools[/-])/.test(usePathname());
+  return hidden || !scrolled ? null : (
     <div className="bar">
-      <Link className="btn" href="/qualify">
+      <Link className="btn" href="/contact">
         {navigation.mainButton}
       </Link>
       <a className="btn line" href={site.phoneHref} aria-label={`Call ${site.phone}`}>

@@ -7,12 +7,17 @@ const { parse } = createRequire(import.meta.url)("next/dist/compiled/babel/parse
 
 const places = {
   "Order form": ["components/Buy.jsx"],
-  "Check if you qualify": ["components/Qualify.jsx"],
+  "Find your plan": ["components/Qualify.jsx"],
   "Booking calendar": ["components/Calendar.jsx", "components/MyBooking.jsx"],
   "Value calculator": ["components/Value.jsx"],
   "Calculator for messages": ["components/Grow.jsx"],
   "Free tools": ["components/Tool.jsx"],
-  "Lead promise and slider": ["components/Promise.jsx", "components/PromiseAnswer.jsx"],
+  "Our promise and slider": [
+    "components/Promise.jsx",
+    "components/PromiseAnswer.jsx",
+    "components/Hundred.jsx",
+    "components/TradePicker.jsx",
+  ],
   "Message form": ["components/ContactForm.jsx", "components/ContactDetails.jsx"],
   "Payment page": ["components/PayButton.jsx", "app/pay/[order]/[key]/page.jsx", "app/pay/layout.jsx"],
   "Messages when something is wrong": ["lib/actions.js", "lib/api.js", "lib/payments.js"],

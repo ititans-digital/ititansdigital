@@ -147,7 +147,7 @@ export function Qualify({ settings }) {
                     {money(outcome.minimum)}
                     {" a month"}
                   </strong>
-                  {" in ad spend for this to work. Less than that rarely brings enough calls."}
+                  {" for ads for this to work. Less than that rarely brings enough calls."}
                 </>
               ) : (
                 <>
@@ -197,7 +197,7 @@ export function Qualify({ settings }) {
               <span className="price">{money(currentFee(settings, outcome.plan))}</span>
               {" a month, plus "}
               {money(answers.budget)}
-              {" a month in ad spend"}
+              {" a month for ads"}
             </p>
             {activeOffer(settings) && currentFee(settings, outcome.plan) < outcome.plan.fee && (
               <p className="small">
@@ -213,20 +213,20 @@ export function Qualify({ settings }) {
               <p className="result-line">
                 <strong>
                   {outcome.leads}
-                  {" leads in 100 days"}
+                  {" new calls in 100 days"}
                 </strong>
                 {", for "}
                 {midSentence(trade.name)}
                 {" at "}
                 {money(answers.budget)}
-                {" a month in ads. "}If we miss the number, you pay no management fee until the leads arrive.
-                You still pay Google and Meta for your ads. <Link href="/plans#promise">Full terms</Link>
+                {" a month in ads. "}If we miss the number, you don’t pay our fee until the calls come in. You
+                still pay for your ads. <Link href="/plans#promise">Full terms</Link>
               </p>
             ) : (
               <p className="result-line">
-                {"We don’t have a lead number for "}
-                {trade?.id === "other" ? "your kind of business" : midSentence(trade.name)}
-                {" yet, so we won’t guess. We’ll set it with you on the call, before you pay anything."}
+                {"For "}
+                {trade?.id === "other" ? "your kind of business" : midSentence(trade.name)}, we talk first.
+                We’ll tell you what we can promise before you pay anything.
               </p>
             )}
             <p className="mt-s">
@@ -372,7 +372,7 @@ export function Qualify({ settings }) {
             <h2 ref={headingRef} tabIndex={-1} style={{ outline: "none" }}>
               How much can you spend on ads each month?
             </h2>
-            <p className="help">This goes to Google and Meta, not to us.</p>
+            <p className="help">This goes to the ad companies, like Google, not to us.</p>
             <Slider
               label="Ad budget each month"
               value={answers.budget}

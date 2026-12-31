@@ -4,7 +4,7 @@ import { Calendar } from "@/components/Calendar";
 import { ContactForm } from "@/components/ContactForm";
 import { Faq } from "@/components/Faq";
 import { Heading } from "@/components/Heading";
-import { HowItWorks } from "@/components/HowItWorks";
+import { EasySteps } from "@/components/EasySteps";
 import { PageSchema } from "@/components/PageSchema";
 import { PlansGrid } from "@/components/PlansGrid";
 import { Value } from "@/components/Value";
@@ -120,7 +120,7 @@ function Block({ block, content }) {
     case "faq":
       return <Faq title={heading} look={lookOf(block)} list={faqs.owner} />;
     case "steps":
-      return <HowItWorks />;
+      return <EasySteps />;
     case "calendar":
       return (
         <Band block={block}>

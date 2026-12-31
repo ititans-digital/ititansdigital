@@ -4,7 +4,7 @@ import { Faq } from "@/components/Faq";
 import { Qualify } from "@/components/Qualify";
 import { PageSchema } from "@/components/PageSchema";
 import { pageMeta } from "@/lib/metadata";
-export const generateMetadata = () => pageMeta("/qualify");
+export const generateMetadata = () => pageMeta("/find-your-plan");
 export default async function QualifyPage() {
   const t = await getCopy("qualify");
   const { faqs, settings } = await getContent();
@@ -44,7 +44,7 @@ export default async function QualifyPage() {
         </div>
       </section>
       <Faq at="qualify.quickAnswers" title={t.quickAnswers} list={faqs.qualify} />
-      <PageSchema path="/qualify" />
+      <PageSchema path="/find-your-plan" />
     </>
   );
 }

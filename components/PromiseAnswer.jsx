@@ -3,9 +3,11 @@
 
 import Link from "next/link";
 import { Field, Slider } from "@/components/Fields";
-import { goalPlan, hasPromise, midSentence, money, promisedLeads } from "@/lib/pricing";
+import { goalPlan, hasPromise, midSentence, money, paidTo, promisedLeads } from "@/lib/pricing";
 import { jobWord } from "@/lib/want";
 import { groupWords } from "@/lib/words";
+
+const WhatCounts = () => <>A new call is a new customer who calls you, messages you or fills in your form.</>;
 
 export function JobsAsk({ trade, jobs, rate, onJobs, onRate }) {
   const words = groupWords(trade?.group ?? "home");
@@ -57,14 +59,13 @@ export function Answer({ settings, trade, jobs, rate, plan, children }) {
       <div className="pout" aria-live="polite">
         <p>
           <strong>
-            {"We don’t have a lead number for "}
-            {trade.id === "other" ? "your business" : midSentence(trade.name)}
-            {" yet, so we won’t guess."}
+            {"For "}
+            {trade.id === "other" ? "your business" : midSentence(trade.name)}, we talk first.
           </strong>
         </p>
-        <p style={{ margin: "6px 0 16px" }}>We’ll set it with you on a free call, before you pay anything.</p>
+        <p style={{ margin: "6px 0 16px" }}>We’ll tell you what we can promise before you pay anything.</p>
         <Link className="btn solid wide" href="/contact">
-          Book a free call
+          Book a Free Call
         </Link>
       </div>
     );
@@ -80,67 +81,42 @@ export function Answer({ settings, trade, jobs, rate, plan, children }) {
   const wins = Math.max(1, Math.floor((promised * goal.rate) / 100));
   return (
     <div className="pout" aria-live="polite">
-      <p>
-        <strong>
-          {"To aim for "}
-          {jobs}
-          {" more "}
-          {jobWord(trade, jobs)}
-          {" a month"}
-        </strong>
+      <p>We promise you</p>
+      <p className="score">
+        {promised}
+        {" new calls"}
       </p>
-      <dl className="takes">
+      <p>
+        <strong>in 100 days.</strong>
+        {" If we miss it, you don’t pay our fee until they come in."}
+      </p>
+      <dl className="takes" style={{ marginTop: 14 }}>
         <div>
-          <dt>Leads you’d need</dt>
-          <dd>
-            {"about "}
-            {goal.leads}
-            {" a month"}
-          </dd>
+          <dt>Plan</dt>
+          <dd>{plan.name}</dd>
         </div>
         <div>
           <dt>
-            {"Ad spend "}
-            <small>paid to Google or Meta, not to us</small>
+            {"Ads "}
+            <small>
+              {"paid to "}
+              {paidTo(plan.id)}, not to us
+            </small>
           </dt>
           <dd>
             {money(spend)}
             {" a month"}
           </dd>
         </div>
-        <div>
-          <dt>Package</dt>
-          <dd>{plan.name}</dd>
-        </div>
       </dl>
-      {spend > goal.spend && (
-        <p className="small">
-          {"The "}
-          {plan.name}
-          {" plan starts at "}
-          {money(plan.minSpend)}
-          {" a month in ads."}
-        </p>
-      )}
-      <p style={{ marginTop: 14 }}>We promise you</p>
-      <p className="score">
-        {promised}
-        {" leads"}
-      </p>
-      <p>
-        <strong>in 100 days</strong>, at that ad spend. Miss it, and you pay no management fee until they
-        arrive.
-      </p>
       <p className="small" style={{ marginTop: 10 }}>
+        <WhatCounts />{" "}
         <strong>
-          {jobs} {jobWord(trade, jobs)}
+          {jobs}
+          {" more "}
+          {jobWord(trade, jobs)}
           {" a month is your goal, not our promise."}
         </strong>
-        {" On average, "}
-        {promised}
-        {" leads turn into about "}
-        {wins} {jobWord(trade, wins)}
-        {" in total. We promise a lower number than we aim for, so we can keep it."}
       </p>
       {goal.spend > 1e4 && (
         <p style={{ marginTop: 10 }}>
@@ -148,6 +124,27 @@ export function Answer({ settings, trade, jobs, rate, plan, children }) {
           {" and we’ll plan it with you first."}
         </p>
       )}
+      <details className="more">
+        <summary>How we worked this out</summary>
+        <p className="small" style={{ marginTop: 8 }}>
+          {"For "}
+          {jobs}
+          {" more "}
+          {jobWord(trade, jobs)}
+          {" a month, you’d need about "}
+          {goal.leads}
+          {
+            " new calls a month, on average. We set your ad budget for that. We promise a lower number, so we can keep our word. On average, "
+          }
+          {promised}
+          {" new calls bring about "}
+          {wins} {jobWord(trade, wins)}
+          {" in total."}
+          {spend > goal.spend
+            ? ` The ${plan.name} plan starts at ${money(plan.minSpend)} a month in ads.`
+            : ""}
+        </p>
+      </details>
       {children}
     </div>
   );

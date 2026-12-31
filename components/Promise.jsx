@@ -1,18 +1,15 @@
 /** @jsxImportSource @/lib/wording */
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import Link from "next/link";
 import { Answer, JobsAsk } from "@/components/PromiseAnswer";
 import { TradeSelect } from "@/components/TradePicker";
 import { goalPlan, hasPromise, midSentence, money, planForSpend, promisedLeads } from "@/lib/pricing";
-import { track } from "@/lib/visitor";
-import { current, freshWant, keepAnswers, savedWant, updateWant, useWant } from "@/lib/want";
-import { groupWords } from "@/lib/words";
+import { chooseTrade, current, keepAnswers, savedWant, updateWant, useWant } from "@/lib/want";
 
 function WantFields({ settings, fixed }) {
   const { trade, jobs, rate } = useWant();
-  const [moved, setMoved] = useState(false);
   useEffect(() => {
     updateWant(savedWant(settings, fixed));
   }, [fixed]);
@@ -27,38 +24,54 @@ function WantFields({ settings, fixed }) {
           settings={settings}
           label="Your kind of business"
           value={trade?.id}
-          onPick={(value) => {
-            const picked = freshWant(settings.trades.find((item) => item.id === value));
-            updateWant(picked);
-            keepAnswers({ trade: value, jobs: picked.jobs, jobRate: undefined, budget: undefined });
-            track("promise_checked", { trade: value });
-          }}
+          onPick={(value) => chooseTrade(settings, value)}
         />
       )}
       <JobsAsk
         trade={trade}
         jobs={jobs}
         rate={rate}
-        onJobs={(value) => {
-          setMoved(true);
-          change({ jobs: value });
-        }}
+        onJobs={(value) => change({ jobs: value })}
         onRate={(value) => change({ rate: value })}
       />
-      {moved && !trade && (
-        <p role="status" style={{ marginTop: 10 }}>
-          <strong>Choose your kind of business first.</strong> Then the numbers change as you move the slider.
-        </p>
-      )}
     </>
   );
 }
 
-export function GetPlan({ id, main, children }) {
+/** The plan to point at: the one that fits the goal, or Core while there is no goal yet. */
+function useBestPlan({ base, mins }) {
   const { trade, jobs, rate } = useWant();
+  const goal = trade && hasPromise(trade) ? goalPlan({ baseMinimum: base }, trade, jobs, rate) : null;
+  const fits = goal && ([...mins].reverse().find(([, minimum]) => goal.spend >= minimum) ?? mins[0]);
+  return { id: fits ? fits[0] : "core", known: !!fits };
+}
+
+export function PlanCard({ id, fit, children }) {
+  return (
+    <div id={`plan-${id}`} className={useBestPlan(fit).id === id ? "card plan pick" : "card plan"}>
+      {children}
+    </div>
+  );
+}
+
+export function PlanPill({ id, fit, text }) {
+  const best = useBestPlan(fit);
+  return best.id === id ? <span className="pill">{best.known ? "Fits your goal" : text}</span> : null;
+}
+
+/** `talk` is for a kind of business without a promise: they talk to us first. */
+export function GetPlan({ id, fit, talk, children }) {
+  const { trade, jobs, rate } = useWant();
+  const look = `btn ${useBestPlan(fit).id === id ? "solid" : "line"}`;
+  if (talk || (trade && !hasPromise(trade)))
+    return (
+      <Link className={look} href="/contact">
+        Book a Free Call
+      </Link>
+    );
   return (
     <Link
-      className={`btn ${main ? "solid" : "line"}`}
+      className={look}
       href={`/buy/${id}`}
       onClick={() => trade && keepAnswers({ trade: trade.id, jobs, jobRate: rate, budget: undefined })}
     >
@@ -67,27 +80,36 @@ export function GetPlan({ id, main, children }) {
   );
 }
 
-export function Goal({ plan, share, base }) {
+export function Goal({ plan, share, base, picker, talk }) {
   const { trade, jobs, rate } = useWant();
+  if (talk || (trade && !hasPromise(trade)))
+    return (
+      <div className="goal">
+        <strong>We talk first</strong>
+        <small>We tell you what we can promise before you pay</small>
+      </div>
+    );
   if (!trade)
     return (
       <div className="goal">
-        <strong>Your lead promise</strong>
-        <small>Choose your business above to see it</small>
-      </div>
-    );
-  if (!hasPromise(trade))
-    return (
-      <div className="goal">
-        <strong>We set your number on a call</strong>
-        <small>Before you pay anything</small>
+        <strong>New calls we promise</strong>
+        <small>
+          {picker ? (
+            "Choose your business above to see it"
+          ) : (
+            <>
+              <a href="#calculator">Use the calculator</a>
+              {" to see your number"}
+            </>
+          )}
+        </small>
       </div>
     );
   const goal = goalPlan({ baseMinimum: base }, trade, jobs, rate);
   if (!goal)
     return (
       <div className="goal">
-        <strong>Your lead promise</strong>
+        <strong>New calls we promise</strong>
         <small>Answer the question above to see it</small>
       </div>
     );
@@ -96,7 +118,7 @@ export function Goal({ plan, share, base }) {
     <div className="goal">
       <strong>
         {promisedLeads({ promiseShare: share }, trade, plan, spend)}
-        {" leads"}
+        {" new calls"}
       </strong>
       {" in 100 days"}
       <small>
@@ -145,15 +167,16 @@ export function PromiseBox({ settings, trade: fixedTrade, title = "How many more
 export const PromisePick = ({ settings, trade }) => (
   <div className="ppick1">
     <div>
-      <h3>
-        {"How many more "}
-        {groupWords(settings.trades.find((item) => item.id === trade)?.group ?? "home").many}
-        {" do you want?"}
-      </h3>
+      <h3>{trade ? "Set your goal" : "What do you do?"}</h3>
       <p>
-        {trade ? "Move the slider. " : "Choose your business and move the slider. "}Every plan shows the leads
-        we promise and the ad spend it takes.
+        {trade ? "Move the slider." : "Choose your business and move the slider."}
+        {" Each plan below shows how many new calls we promise, and what the ads cost."}
       </p>
+      {trade && (
+        <p style={{ marginTop: 8 }}>
+          <Link href="/plans">Change my kind of business</Link>
+        </p>
+      )}
     </div>
     <div>
       <WantFields settings={settings} fixed={trade} />

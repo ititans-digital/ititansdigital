@@ -1,6 +1,7 @@
 import { Heading } from "@/components/Heading";
 import { getContent, getCopy } from "@/lib/content";
 import { notFound } from "next/navigation";
+import { Faq } from "@/components/Faq";
 import { Tool } from "@/components/Tool";
 import { PageSchema } from "@/components/PageSchema";
 import { pageMeta } from "@/lib/metadata";
@@ -14,7 +15,7 @@ export async function generateMetadata({ params }) {
 }
 export default async function ToolPage({ params }) {
   const t = await getCopy("tool");
-  const { settings } = await getContent();
+  const { faqs, settings } = await getContent();
   const { tool } = await params;
   if (!Object.hasOwn(t.tools, tool)) notFound();
   const { title, text } = t.tools[tool];
@@ -33,6 +34,9 @@ export default async function ToolPage({ params }) {
           <Tool tool={tool} settings={settings} />
         </div>
       </section>
+      {faqs.tools[tool].length > 0 && (
+        <Faq at="tool.goodToKnow" title={t.goodToKnow} list={faqs.tools[tool]} />
+      )}
       <PageSchema path={`/tools/${tool}`} />
     </>
   );

@@ -1,4 +1,5 @@
 /** @jsxImportSource @/lib/wording */
+
 const iconPaths = {
   search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5",
   phone: "M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z",
@@ -18,6 +19,14 @@ const iconPaths = {
   home: "M4 11l8-7 8 7v9H4zM10 20v-6h4v6",
   user: "M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c0-5 4-7 8-7s8 2 8 7",
   web: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c-5 6-5 12 0 18M12 3c5 6 5 12 0 18",
+  chevd: "M5 9l7 7 7-7",
+  pin: "M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12zM12 12.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z",
+  more: "M5 12h.01M12 12h.01M19 12h.01",
+  edit: "M4 20h4L19 9l-4-4L4 16zM13 7l4 4",
+  copy: "M8 8h12v12H8zM16 8V4H4v12h4",
+  video: "M3 7h12v10H3zM15 11l6-4v10l-6-4",
+  keys: "M6 6h.01M12 6h.01M18 6h.01M6 12h.01M12 12h.01M18 12h.01M6 18h.01M12 18h.01M18 18h.01",
+  speak: "M4 9v6h4l6 5V4L8 9zM17 9a4 4 0 0 1 0 6M19.500 6.500a8 8 0 0 1 0 11",
   cal: "M4 6h16v14H4zM4 10h16M8 3v5M16 3v5",
   bell: "M6 17V11a6 6 0 0 1 12 0v6l2 1H4zM10 21h4",
   plus: "M12 5v14M5 12h14",
@@ -48,274 +57,27 @@ export const Icon = ({ n, s = 18, fill }) => (
   </svg>
 );
 
-const Van = ({ x, y, k = 1 }) => (
-  <g transform={`translate(${x} ${y}) scale(${k})`}>
-    <ellipse cx="55" cy="51" rx="60" ry="5" fill="#03031c" opacity=".22" />
-    <path d="M2 6q0-5 5-5h64l24 21 9 4q3 2 3 6v13H2z" fill="#fff" />
-    <path d="M2 27h105v5q0 0 0 13H2z" fill="#480066" />
-    <path d="M73 6l19 17H73z" fill="#a5dcf3" />
-    <path d="M10 10h22v10H10z" fill="#6ec1e4" />
-    <path d="M38 12h26M38 18h18" stroke="#c9b6d6" strokeWidth="3" strokeLinecap="round" />
-    {[25, 84].map((item) => (
-      <g key={item}>
-        <circle cx={item} cy="45" r="10" fill="#1b1830" />
-        <circle cx={item} cy="45" r="4.5" fill="#cfd0e0" />
-      </g>
-    ))}
-    <path d="M102 30h6v5h-6z" fill="#f0b13a" />
-  </g>
+const Photo = ({ n, at = "50% 50%", zoom }) => (
+  <img
+    className="art"
+    src={`/mock-${n}.webp`}
+    alt=""
+    loading="lazy"
+    decoding="async"
+    style={{ objectPosition: at, ...(zoom ? { scale: String(zoom), transformOrigin: at } : {}) }}
+  />
 );
 
-const artProps = { preserveAspectRatio: "xMidYMid slice", "aria-hidden": true };
-
-const HouseArt = () => (
-  <svg className="art" viewBox="0 0 300 210" {...artProps} preserveAspectRatio="xMidYMax slice">
-    <path fill="#2b1a55" d="M0 0h300v210H0z" />
-    <path fill="#5a3a86" d="M0 60q80-22 150-6t150-10v166H0z" />
-    <path fill="#c77f9d" d="M0 104q90-24 160-8t140-10v124H0z" />
-    <path fill="#f0b27a" d="M0 132q90-14 160-6t140-8v92H0z" />
-    <circle cx="246" cy="34" r="12" fill="#fdecc8" />
-    <g fill="#fff">
-      {[
-        [30, 24],
-        [74, 40],
-        [118, 16],
-        [170, 34],
-        [205, 16],
-      ].map(([a, c]) => (
-        <circle key={a} cx={a} cy={c} r="1.5" />
-      ))}
-    </g>
-    <path fill="#22163f" d="M0 128l22-16 24 14 20-20 26 24 18-8v60H0zM214 126l26-18 22 14 38-20v70h-86z" />
-    <path fill="#2f5b4c" d="M0 164h300v46H0z" />
-    <path fill="#8b86a0" d="M0 184h300v26H0z" />
-    <path fill="#fff" opacity=".6" d="M10 196h34v3H10zM78 196h34v3H78zM146 196h34v3h-34zM214 196h34v3h-34z" />
-    <path fill="#f6efe6" d="M84 98h122v72H84z" />
-    <path fill="#e2d3c4" d="M170 98h36v72h-36z" />
-    <path fill="#3a2360" d="M72 102l46-42h64l38 42z" />
-    <path fill="#4c3278" d="M72 102l46-42 34 42z" />
-    <path fill="#ede2d6" d="M96 102l22-22 22 22z" />
-    <path fill="#6a4a3a" d="M180 54h12v26h-12z" />
-    <g fill="#ffd98a">
-      <path d="M96 114h22v22H96zM182 114h16v22h-16zM112 88h12v10h-12z" />
-    </g>
-    <g stroke="#fff" strokeWidth="2.5" fill="none">
-      <path d="M96 114h22v22H96zM107 114v22M96 125h22M182 114h16v22h-16zM190 114v22" />
-    </g>
-    <path fill="#480066" d="M134 122h22v48h-22z" />
-    <circle cx="152" cy="147" r="1.8" fill="#f0b13a" />
-    <path fill="#ffd98a" d="M138 127h14v10h-14z" />
-    <path fill="#b9b2c6" d="M128 168h34l12 16h-58z" />
-    <g fill="#1e4a3b">
-      <circle cx="82" cy="164" r="11" />
-      <circle cx="96" cy="167" r="8" />
-      <circle cx="212" cy="164" r="12" />
-    </g>
-    <Van x={182} y={148} k={0.86} />
-  </svg>
+const MapPhoto = ({ tone = "a" }) => (
+  <img className="art" src={`/mock-map-${tone}.webp`} alt="" loading="lazy" decoding="async" />
 );
-
-const ShopArt = () => (
-  <svg className="art" viewBox="0 0 300 210" {...artProps}>
-    <path fill="#bfe6f6" d="M0 0h300v210H0z" />
-    <circle cx="44" cy="38" r="17" fill="#fff3cf" />
-    <g fill="#fff">
-      <path d="M206 40q4-14 18-10 10-14 24 0 16-2 16 12h-58zM92 26q4-10 14-7 8-9 18 1 10-1 11 8H92z" />
-    </g>
-    <path fill="#9fcfe3" d="M0 76h52v110H0zM252 64h48v122h-48z" />
-    <g fill="#d9f0f8">
-      {[86, 106, 126].flatMap((item) =>
-        [8, 28, 260, 280].map((entry) => (
-          <path key={entry + "-" + item} d={`M${entry} ${item}h11v12h-11z`} />
-        )),
-      )}
-    </g>
-    <path fill="#f4eff7" d="M46 46h208v140H46z" />
-    <path fill="#480066" d="M46 46h208v30H46z" />
-    <path fill="#2a003d" d="M40 40h220v8H40z" />
-    <g fill="#fff">
-      <path d="M98 57h52v8H98zM156 57h46v8h-46z" />
-    </g>
-    {Array.from({ length: 10 }, (value, index) => (
-      <path
-        key={index}
-        fill={index % 2 ? "#fff" : "#6ec1e4"}
-        d={`M${46 + 20.8 * index} 76h20.8v18q-10.4 12-20.8 0z`}
-      />
-    ))}
-    <path fill="#33245a" d="M62 112h68v58H62zM170 112h68v58h-68z" />
-    <path fill="#ffe2a6" d="M66 116h60v50H66zM174 116h60v50h-60z" />
-    <g fill="#a45ee0">
-      <path d="M76 146h14v20H76zM100 138h16v28h-16z" />
-    </g>
-    <g fill="#6ec1e4">
-      <path d="M184 142h12v24h-12zM204 150h20v16h-20z" />
-    </g>
-    <path fill="#fff" opacity=".4" d="M66 116h18l-18 26zM174 116h18l-18 26z" />
-    <path fill="#480066" d="M136 108h28v72h-28z" />
-    <path fill="#a5dcf3" d="M140 113h20v44h-20z" />
-    <path fill="#fff" d="M143 126h14v10h-14z" />
-    <path fill="#d3cbdc" d="M0 180h300v30H0z" />
-    <path fill="#b7adc4" d="M0 196h300v14H0z" />
-    <g>
-      <path fill="#dc960f" d="M48 164h12v16H48zM240 164h12v16h-12z" />
-      <circle cx="54" cy="156" r="11" fill="#2f7a5d" />
-      <circle cx="246" cy="156" r="11" fill="#2f7a5d" />
-    </g>
-  </svg>
-);
-
-const Heater = ({ x, old }) => (
-  <g transform={`translate(${x} 0)`}>
-    <path d="M24 58V16h-30M56 58V28h40" stroke={old ? "#8a5a3c" : "#d98a3d"} strokeWidth="7" fill="none" />
-    <rect x="8" y="52" width="64" height="126" rx="14" fill={old ? "#b9ab9b" : "#f7f5fb"} />
-    <path d="M54 52h4q14 0 14 14v98q0 14-14 14h-4z" fill={old ? "#a08f7d" : "#dcd5e6"} />
-    {old ? (
-      <g fill="#8a4b2a">
-        <path d="M12 150q10-16 20 0t18-6v32H22q-10-2-10-12z" opacity=".85" />
-        <circle cx="26" cy="86" r="6" opacity=".6" />
-        <circle cx="46" cy="112" r="8" opacity=".5" />
-      </g>
-    ) : (
-      <g>
-        <rect x="18" y="80" width="30" height="34" rx="4" fill="#480066" />
-        <path d="M23 88h20M23 95h14" stroke="#fff" strokeWidth="3" />
-        <circle cx="33" cy="146" r="9" fill="#6ec1e4" />
-        <path d="M33 146l5-5" stroke="#03031c" strokeWidth="2.5" />
-      </g>
-    )}
-  </g>
-);
-
-const BeforeAfterArt = () => (
-  <svg className="art" viewBox="0 0 300 250" {...artProps}>
-    <path fill="#8f8577" d="M0 0h150v250H0z" />
-    <path fill="#7a7063" d="M0 0h150v18H0zM60 90h70v3H60zM12 130h50v3H12z" />
-    <path fill="#5e564b" d="M0 200h150v50H0z" />
-    <path fill="#4d7f99" opacity=".75" d="M10 226q40-22 84-10t44 10q-30 16-70 14t-58-14z" />
-    <g transform="translate(26 32)">
-      <Heater x={0} old />
-    </g>
-    <path fill="#6fb2d2" d="M106 96q9 14 0 18-9-4 0-18zM112 130q9 14 0 18-9-4 0-18z" />
-    <path fill="#dff2fa" d="M150 0h150v250H150z" />
-    <path
-      stroke="#c6e6f3"
-      strokeWidth="2"
-      d="M150 40h150M150 80h150M150 120h150M150 160h150M190 0v200M230 0v200M270 0v200"
-    />
-    <path fill="#cdbdd8" d="M150 200h150v50H150z" />
-    <path fill="#b9a6c6" d="M150 200h150v6H150z" />
-    <g transform="translate(182 32)">
-      <Heater x={0} />
-    </g>
-    <path fill="#fff" d="M148 0h4v250h-4z" />
-  </svg>
-);
-
-const PersonArt = () => (
-  <svg className="art" viewBox="0 0 282 600" {...artProps}>
-    <path fill="#cfe9f6" d="M0 0h282v600H0z" />
-    <path
-      stroke="#b5dcee"
-      strokeWidth="3"
-      d="M0 90h282M0 180h282M0 270h282M0 360h282M70 0v400M160 0v400M250 0v400"
-    />
-    <g transform="translate(176 60) scale(1.7)">
-      <Heater x={0} />
-    </g>
-    <path fill="#7a5a96" d="M0 92h92v12H0zM0 190h78v12H0z" />
-    <g>
-      <path fill="#dc960f" d="M10 58h26v34H10z" />
-      <path fill="#480066" d="M42 48h16v44H42z" />
-      <path fill="#6ec1e4" d="M64 66h20v26H64zM12 158h34v32H12z" />
-    </g>
-    <path fill="#480066" d="M12 600q0-190 78-214l50-14 52 14q78 24 78 214z" />
-    <path fill="#5e1a80" d="M90 386l26 214H60zM192 386l-26 214h56z" />
-    <path fill="#c98f6b" d="M114 332h54v56q-27 28-54 0z" />
-    <path fill="#b57c59" d="M114 344q27 22 54 0v18q-27 20-54 0z" />
-    <rect x="90" y="226" width="102" height="128" rx="50" fill="#dba27d" />
-    <path fill="#3a2418" d="M90 292q4 66 51 66t51-66q-6 26-18 30-33-14-66 0-12-4-18-30z" />
-    <path fill="#fff" d="M122 326q19 14 38 0-4 14-19 14t-19-14z" />
-    <g fill="#1b1830">
-      <circle cx="121" cy="286" r="5.5" />
-      <circle cx="161" cy="286" r="5.5" />
-    </g>
-    <path stroke="#3a2418" strokeWidth="5" strokeLinecap="round" d="M111 272q10-6 20-1M151 271q10-5 20 1" />
-    <path stroke="#c08560" strokeWidth="4" fill="none" strokeLinecap="round" d="M141 290l-4 18h8" />
-    <path fill="#6ec1e4" d="M84 254q0-58 57-58t57 58q-57-16-114 0z" />
-    <path fill="#3f9cc4" d="M78 252q63-26 128 0 4 10-6 9-58-18-116 0-10 1-6-9z" />
-    <rect x="170" y="440" width="52" height="30" rx="5" fill="#fff" />
-    <path stroke="#480066" strokeWidth="4" d="M178 450h34M178 459h22" />
-  </svg>
-);
-
-const MapArt = ({ tone = "a" }) => {
-  const colors =
-    tone === "a"
-      ? {
-          land: "#eef0ea",
-          block: "#e1e3df",
-          park: "#bfe3c4",
-          water: "#9fd6ec",
-          road: "#fff",
-          main: "#ffd98a",
-        }
-      : { land: "#f5f1e8", block: "#e9e2d4", park: "#cfe5b8", water: "#a9cdf0", road: "#fff", main: "#fff" };
-  return (
-    <svg className="art" viewBox="0 0 300 330" {...artProps}>
-      <path fill={colors.land} d="M0 0h300v330H0z" />
-      <g fill={colors.block}>
-        <path d="M14 92h54v40H14zM84 92h40v40H84zM14 150h54v44H14zM84 208h64v40H84zM166 92h44v52h-44zM226 160h60v44h-60zM166 208h44v40h-44zM14 262h54v44H14zM226 262h60v50h-60zM84 14h64v60H84z" />
-      </g>
-      <path fill={colors.park} d="M84 150h64v44H84zM226 20h74v56h-74zM166 262h44v50h-44z" />
-      <g fill="#8fc79b">
-        {[
-          [96, 164],
-          [114, 178],
-          [134, 162],
-          [244, 40],
-          [268, 54],
-          [284, 34],
-          [180, 280],
-          [196, 296],
-        ].map(([a, c]) => (
-          <circle key={a} cx={a} cy={c} r="6" />
-        ))}
-      </g>
-      <path d="M-10 60Q70 40 90 0" stroke={colors.water} strokeWidth="26" fill="none" />
-      <g stroke={colors.road} fill="none" strokeWidth="9">
-        <path d="M0 84h300M0 142h300M0 200h300M0 254h300M76 0v330M156 0v330M218 0v330" />
-      </g>
-      {tone === "b" && (
-        <path d="M-10 236Q120 226 190 150T310 60" stroke="#e8c77a" strokeWidth="16" fill="none" />
-      )}
-      <path d="M-10 236Q120 226 190 150T310 60" stroke={colors.main} strokeWidth="13" fill="none" />
-      {tone === "b" && (
-        <path
-          className="route"
-          d="M54 200H156V142H186"
-          stroke="#2f6fed"
-          strokeWidth="7"
-          fill="none"
-          strokeLinejoin="round"
-          strokeLinecap="round"
-        />
-      )}
-      {tone === "b" && (
-        <>
-          <circle cx="54" cy="200" r="18" fill="#2f6fed" opacity=".22" />
-          <circle cx="54" cy="200" r="8" fill="#2f6fed" stroke="#fff" strokeWidth="3" />
-        </>
-      )}
-    </svg>
-  );
-};
 
 const screenNames = {
   lsa: "Google Local Services Ads",
   search: "Google Search",
   maps: "Google Maps",
   ai: "AI search",
+  chatgpt: "ChatGPT ads",
   apple: "Apple Maps",
   bing: "Bing",
   facebook: "Facebook",
@@ -327,8 +89,9 @@ const screenNames = {
   video: "Your video",
   text: "Text messages",
   call: "Phone call",
+  ring: "A new call coming in",
   email: "Email",
-  crm: "Your leads",
+  crm: "Your customers",
   review: "Reviews",
   desk: "AI Concierge",
   tracking: "Call tracking",
@@ -343,9 +106,23 @@ const plumberLook = {
   does: ["Water heaters", "Leak repair", "Drain cleaning"],
 };
 
-const Stars = ({ n = "4.9" }) => (
+const Stars = ({ n = "4.9", of = "128" }) => (
   <span className="strs">
-    {n} <b>{+n > 4.5 ? "★★★★★" : "★★★★☆"}</b>
+    {n}{" "}
+    <b className="st5" style={{ "--n": n / 5 }}>
+      ★★★★★
+    </b>
+    {" ("}
+    {of})
+  </span>
+);
+
+const RoundButton = ({ i, t, on }) => (
+  <span className={`rnd1 ${on ? "onn" : ""}`}>
+    <i>
+      <Icon n={i} s={19} />
+    </i>
+    {t}
   </span>
 );
 
@@ -372,6 +149,7 @@ const SearchTop = ({ q, name, tabs }) => (
   <div className="srch">
     <p className="app">
       <b>{name}</b>
+      <i className="me">S</i>
     </p>
     <p className="q">
       <Icon n="search" s={16} />
@@ -379,9 +157,9 @@ const SearchTop = ({ q, name, tabs }) => (
       <Icon n="mic" s={16} />
     </p>
     <p className="tabz">
-      {tabs.map((item, index) => (
-        <span key={item} className={index ? "" : "onn"}>
-          {item}
+      {tabs.map((tab, index) => (
+        <span key={tab} className={index ? "" : "onn"}>
+          {tab}
         </span>
       ))}
     </p>
@@ -395,13 +173,18 @@ const AddressBar = ({ u }) => (
   </p>
 );
 
-const OtherBusiness = ({ t, r, c: c2 }) => (
+const OtherBusiness = ({ t, r, of, at }) => (
   <div className="biz dim">
-    <i className="logo" style={{ background: c2 }} />
+    <i className="thumb">
+      <Photo n="house" at={at} zoom={2.2} />
+    </i>
     <div>
       <b>{t}</b>
-      <Stars n={r} />
-      <small>Closed now</small>
+      <Stars n={r} of={of} />
+      <small>
+        <u>Closed</u>
+        {" · Opens 8 AM"}
+      </small>
     </div>
   </div>
 );
@@ -419,47 +202,80 @@ const Wave = ({ n = 22 }) => (
 
 const Dock = ({ l, on = 0 }) => (
   <p className="dock">
-    {l.map((item, index) => (
-      <span key={item} className={index === on ? "onn" : ""}>
-        <Icon n={item} s={21} />
+    {l.map((icon, index) => (
+      <span key={icon} className={index === on ? "onn" : ""}>
+        <Icon n={icon} s={21} />
       </span>
     ))}
   </p>
 );
 
-/** The phone mockup. `id` picks the screen; `look` changes the words for one industry. */
 export function Phone({ id, look = plumberLook }) {
-  const Art = look.shop ? ShopArt : HouseArt;
+  const isPlumber = look === plumberLook;
   const services = look.does ?? plumberLook.does;
-  const screen = {
+  const kind = isPlumber ? "Plumber" : look.shop ? "Local business" : "Home services";
+  const mainPhoto = <Photo n={look.shop ? "store" : "house"} at={look.shop ? "40% 60%" : "60% 60%"} />;
+  const secondPhoto = (
+    <Photo
+      n={look.shop ? "desk" : isPlumber ? "new" : "house"}
+      at={look.shop ? "30% 50%" : isPlumber ? "50% 40%" : "92% 78%"}
+      zoom={look.shop || isPlumber ? undefined : 1.7}
+    />
+  );
+  const thirdPhoto = (
+    <Photo
+      n={look.shop ? "store" : isPlumber ? "sink" : "house"}
+      at={look.shop ? "15% 70%" : isPlumber ? "70% 50%" : "20% 60%"}
+      zoom={isPlumber ? undefined : 1.6}
+    />
+  );
+  const screens = {
     lsa: (
       <>
-        <SearchTop q={look.q} name="Google Local Services Ads" tabs={["All", "Maps", "Photos", "News"]} />
+        <SearchTop q={look.q} name="Google" tabs={["All", "Maps", "Images", "News", "Videos"]} />
         <div className="sec">
-          <p className="cap">Sponsored</p>
+          <p className="cap">
+            {"Sponsored "}
+            <small>· Local Services Ads</small>
+          </p>
           <div className="biz win">
-            <Logo s={46} />
+            <div className="strip">
+              <span>{mainPhoto}</span>
+              <span>{secondPhoto}</span>
+              <span>{thirdPhoto}</span>
+            </div>
+            <Logo s={42} />
             <div>
               <b>Your Company</b>
               <Stars />
               <small>
-                <em>Open now</em>
+                <em>Open 24 hours</em>
                 {" · Serves your area"}
               </small>
             </div>
+            <p className="okz">
+              <span>
+                <Icon n="shield" s={14} />
+                License checked
+              </span>
+              <span>
+                <Icon n="tick" s={14} />
+                Insured
+              </span>
+            </p>
             <p className="pair">
               <PhoneButton i="phone" t="Call" on />
               <PhoneButton i="chat" t="Message" />
             </p>
           </div>
-          <OtherBusiness t="Another company" r="4.2" c="#b9c6cf" />
-          <OtherBusiness t="Another company" r="3.9" c="#cdbfb2" />
+          <OtherBusiness t="Another company" r="4.2" of="31" at="20% 60%" />
+          <OtherBusiness t="Another company" r="3.9" of="12" at="85% 30%" />
         </div>
         <div className="sec">
-          <p className="cap">Other results</p>
           <p className="res">
-            <small>directory.example</small>
-            <b>Ten to call in your town</b>
+            <small>directory.example › your-town</small>
+            <b>10 local companies to call in your town</b>
+            <small>Compare hours, prices and reviews near you.</small>
           </p>
         </div>
       </>
@@ -468,34 +284,47 @@ export function Phone({ id, look = plumberLook }) {
       <>
         <SearchTop
           q="new water heater cost"
-          name="Google Search"
-          tabs={["All", "Shopping", "Photos", "Maps"]}
+          name="Google"
+          tabs={["All", "Shopping", "Images", "Maps", "News"]}
         />
         <div className="sec win2">
           <p className="cap">Sponsored</p>
           <p className="site1">
-            <Logo s={26} />
+            <Logo s={28} />
             <span>
-              Your Company<small>yourcompany.com</small>
+              Your Company<small>https://www.yourcompany.com</small>
             </span>
           </p>
-          <b className="blue">New water heater, installed this week</b>
-          <p className="txt">Clear price before we start. Licensed and insured. Free quote by phone.</p>
-          <p className="links">
-            <span>Free quote</span>
-            <span>Prices</span>
-            <span>Reviews</span>
+          <div className="adrow">
+            <b className="blue">New Water Heater, Installed This Week</b>
+            <i className="thumb">
+              <Photo n="new" at="50% 45%" />
+            </i>
+          </div>
+          <p className="txt">
+            Clear price before we start. Licensed and insured. Call for a free quote today.
           </p>
-          <p className="pair">
-            <PhoneButton i="phone" t="Call now" on />
+          {["Get a free quote", "See prices", "Read reviews"].map((text) => (
+            <p key={text} className="slink">
+              {text}
+              <Icon n="next" s={15} />
+            </p>
+          ))}
+          <p className="slink call0">
+            <Icon n="phone" s={16} />
+            Call (555) 010-0142
           </p>
         </div>
         <div className="sec">
-          <p className="cap">People also ask</p>
-          {["How long does a water heater last?", "Repair or replace?", "Gas or electric?"].map((item) => (
-            <p key={item} className="askq">
-              {item}
-              <Icon n="down" s={14} />
+          <b className="h">People also ask</b>
+          {[
+            "How long does a water heater last?",
+            "Is it better to repair or replace?",
+            "Gas or electric: which costs less?",
+          ].map((question) => (
+            <p key={question} className="askq">
+              {question}
+              <Icon n="chevd" s={16} />
             </p>
           ))}
         </div>
@@ -503,117 +332,149 @@ export function Phone({ id, look = plumberLook }) {
     ),
     bing: (
       <>
-        <SearchTop q={look.q} name="Bing" tabs={["All", "Maps", "Images", "Videos"]} />
+        <SearchTop q={look.q} name="Bing" tabs={["All", "Maps", "Images", "Videos", "News"]} />
         <div className="panel">
-          <div className="pic">
-            <Art />
+          <div className="trip">
+            <span>{mainPhoto}</span>
+            <span>{secondPhoto}</span>
+            <span>{thirdPhoto}</span>
           </div>
           <div className="inn">
             <p className="row">
-              <b className="h">Your Company</b>
-              <Logo s={30} />
+              <b className="h big0">Your Company</b>
+              <Logo s={32} />
             </p>
             <Stars />
-            <p className="trio1">
-              <PhoneButton i="web" t="Site" />
-              <PhoneButton i="go" t="Go" />
-              <PhoneButton i="phone" t="Call" on />
+            <small className="blk">{kind}</small>
+            <p className="four">
+              <RoundButton i="phone" t="Call" on />
+              <RoundButton i="go" t="Directions" />
+              <RoundButton i="web" t="Website" />
+              <RoundButton i="save" t="Save" />
             </p>
             <p className="fact">
-              <Icon n="clock" s={15} />
+              <Icon n="pin" s={18} />
+              <span>120 Maple St, Your Town</span>
+            </p>
+            <p className="fact">
+              <Icon n="clock" s={18} />
               <span>
                 <em>Open</em>
-                {" · Closes 8 pm"}
+                {" · Closes 8 PM"}
               </span>
             </p>
             <p className="fact">
-              <Icon n="home" s={15} />
-              <span>Serves your town and nearby</span>
+              <Icon n="phone" s={18} />
+              <span>(555) 010-0142</span>
             </p>
           </div>
         </div>
         <div className="sec">
           <p className="res">
-            <small>yourcompany.com</small>
-            <b>Your Company: services and prices</b>
+            <small>https://www.yourcompany.com</small>
+            <b>Your Company | Services and prices</b>
+            <small>See what we do, what it costs and when we can come.</small>
           </p>
         </div>
       </>
     ),
     maps: (
       <div className="full">
-        <MapArt />
+        <MapPhoto />
         <p className="q float">
-          <Icon n="search" s={16} />
+          <Icon n="menu" s={19} />
           <span>{look.q}</span>
-          <Icon n="mic" s={16} />
+          <Icon n="mic" s={18} />
+          <i className="me">S</i>
         </p>
         <p className="chips">
-          <span>Open now</span>
-          <span>Top rated</span>
+          <span>
+            <Icon n="clock" s={14} />
+            Open now
+          </span>
+          <span>★ Top rated</span>
           <span>Nearby</span>
         </p>
-        <i className="pin small1" style={{ left: "18%", top: "26%" }} />
-        <i className="pin small1" style={{ left: "78%", top: "33%" }} />
-        <div className="pin bigp" style={{ left: "46%", top: "40%" }}>
-          <span>YC</span>
+        <i className="dotp" style={{ left: "17%", top: "27%" }} />
+        <i className="dotp" style={{ left: "80%", top: "33%" }} />
+        <i className="dotp" style={{ left: "72%", top: "21%" }} />
+        <div className="pin2" style={{ left: "46%", top: "42%" }}>
+          <b>YC</b>
         </div>
-        <b className="label" style={{ left: "46%", top: "41%" }}>
-          Your Company
+        <b className="label" style={{ left: "46%", top: "43%" }}>
+          Your Company<small>4.9 ★</small>
         </b>
         <div className="sheet1">
           <i className="grab" />
-          <p className="row">
-            <b className="h">Your Company</b>
-            <Logo s={34} />
-          </p>
+          <b className="h big0">Your Company</b>
           <Stars />
-          <small>
-            <em>Open now</em>
+          <small className="blk">
+            {kind}
             {" · 6 min away"}
           </small>
-          <p className="trio1">
-            <PhoneButton i="go" t="Go" on />
+          <small className="blk">
+            <em>Open</em>
+            {" · Closes 8 PM"}
+          </small>
+          <p className="pills">
+            <PhoneButton i="go" t="Directions" on />
             <PhoneButton i="phone" t="Call" />
-            <PhoneButton i="web" t="Site" />
+            <PhoneButton i="web" t="Website" />
+            <PhoneButton i="save" t="Save" />
           </p>
           <div className="shots">
-            <Art />
-            {look.shop ? <MapArt /> : <BeforeAfterArt />}
+            <span>{mainPhoto}</span>
+            <span>{secondPhoto}</span>
+            <span>{thirdPhoto}</span>
           </div>
         </div>
       </div>
     ),
     apple: (
       <div className="full">
-        <MapArt tone="b" />
-        <div className="pin bigp rnd" style={{ left: "62%", top: "25%" }}>
-          <span>YC</span>
+        <MapPhoto tone="b" />
+        <div className="pin2 rnd" style={{ left: "58.6%", top: "19.6%" }}>
+          <b>YC</b>
         </div>
-        <b className="label" style={{ left: "62%", top: "26%" }}>
+        <b className="label" style={{ left: "58.6%", top: "20.6%" }}>
           Your Company
         </b>
+        <p className="ways">
+          <span>
+            <Icon n="go" s={18} />
+          </span>
+          <span>
+            <Icon n="web" s={18} />
+          </span>
+        </p>
         <div className="sheet1 tall0">
           <i className="grab" />
-          <p className="q">
-            <Icon n="search" s={16} />
-            <span>{look.q.replace(/ near me$/, "")}</span>
-          </p>
-          <p className="row" style={{ marginTop: 12 }}>
+          <p className="row">
             <span>
-              <b className="h">Your Company</b>
-              <small>Apple Maps · Open now</small>
+              <b className="h big0">Your Company</b>
+              <small className="blk">
+                {kind}
+                {" · Your Town"}
+              </small>
             </span>
-            <Logo s={38} />
+            <i className="xx">×</i>
           </p>
-          <p className="bigbtn">
-            <Icon n="go" s={18} />
-            Directions, 6 min
-          </p>
-          <p className="trio1">
-            <PhoneButton i="phone" t="Call" />
-            <PhoneButton i="web" t="Site" />
-            <PhoneButton i="save" t="Save" />
+          <p className="tiles4">
+            <span className="onn">
+              <Icon n="go" s={20} />6 min
+            </span>
+            <span>
+              <Icon n="phone" s={20} />
+              Call
+            </span>
+            <span>
+              <Icon n="web" s={20} />
+              Website
+            </span>
+            <span>
+              <Icon n="more" s={20} />
+              More
+            </span>
           </p>
           <p className="stat3">
             <span>
@@ -621,53 +482,127 @@ export function Phone({ id, look = plumberLook }) {
               <em>Open</em>
             </span>
             <span>
-              <small>Rating</small>
-              <b>4.9</b>
+              <small>128 ratings</small>
+              <b>4.9 ★</b>
             </span>
             <span>
               <small>Distance</small>
-              <b>2 mi</b>
+              <b>2.1 mi</b>
             </span>
           </p>
+          <div className="shots big1">
+            <span>{mainPhoto}</span>
+            <span>{secondPhoto}</span>
+          </div>
         </div>
       </div>
     ),
     ai: (
       <div className="chatx">
         <p className="hd">
-          <Icon n="menu" />
+          <Icon n="menu" s={21} />
           <b>AI search</b>
-          <Icon n="plus" />
+          <Icon n="edit" s={20} />
         </p>
         <div className="msgs">
           <p className="us grey">{look.ask}</p>
           <div className="bot">
-            <p>Here are three nearby. The first one looks like the best match.</p>
+            <p>
+              {"I found three close to you. "}
+              <b>Your Company</b>
+              {" looks like the best match:"}
+            </p>
             <div className="pick1">
-              <Logo s={36} />
+              <i className="thumb">
+                <>{mainPhoto}</>
+              </i>
               <div>
                 <b>Your Company</b>
-                <small>Strong recent reviews, clear prices, open now</small>
+                <Stars />
+                <small>Open now · 2.1 mi</small>
               </div>
             </div>
-            <p className="txt">Why: their site explains each service, and their details match everywhere.</p>
+            <ul>
+              <li>Strong recent reviews</li>
+              <li>Prices explained on their site</li>
+              <li>The same details everywhere online</li>
+            </ul>
             <p className="srcs">
-              <span>yourcompany.com</span>
-              <span>Map listing</span>
+              <span>
+                <Logo s={16} />
+                yourcompany.com
+              </span>
+              <span>+2 sources</span>
             </p>
-            <p className="or">
-              <b>2.</b>
-              {" Another company"}
+            <p>
+              {"Two others nearby are "}
+              <b>Another company</b>
+              {" and "}
+              <b>A third one</b>, but both are closed now.
             </p>
-            <p className="or">
-              <b>3.</b>
-              {" Another company"}
+            <p className="acts0">
+              <Icon n="copy" s={17} />
+              <Icon n="like" s={17} />
+              <Icon n="share" s={17} />
             </p>
           </div>
         </div>
         <p className="type">
-          Ask a question
-          <Icon n="mic" s={18} />
+          <Icon n="plus" s={20} />
+          <span>Ask anything</span>
+          <Icon n="mic" s={19} />
+        </p>
+      </div>
+    ),
+    chatgpt: (
+      <div className="chatx">
+        <p className="hd">
+          <Icon n="menu" s={21} />
+          <b>ChatGPT</b>
+          <Icon n="edit" s={20} />
+        </p>
+        <div className="msgs">
+          <p className="us grey">Why is my water heater leaking from the bottom?</p>
+          <div className="bot">
+            <p>Most often, it’s one of these:</p>
+            <ul>
+              <li>
+                <b>A loose drain valve.</b>
+                {" Often a quick fix."}
+              </li>
+              <li>
+                <b>A worn-out tank.</b>
+                {" It needs replacing."}
+              </li>
+            </ul>
+            <p>Turn off the power and the water to it. Then have a plumber take a look.</p>
+            <div className="gad">
+              <small className="gadl">Sponsored</small>
+              <div className="gadb">
+                <i className="thumb">
+                  <Photo n="new" at="50% 40%" />
+                </i>
+                <div>
+                  <p className="by">
+                    <Logo s={22} />
+                    <span>Your Company</span>
+                  </p>
+                  <b>Leaking water heater? Fixed today.</b>
+                  <small>Clear price before we start. Serving your town.</small>
+                </div>
+              </div>
+            </div>
+            <p className="acts0">
+              <Icon n="copy" s={17} />
+              <Icon n="like" s={17} />
+              <Icon n="share" s={17} />
+            </p>
+          </div>
+        </div>
+        <p className="type">
+          <Icon n="plus" s={20} />
+          <span>Ask anything</span>
+          <Icon n="mic" s={19} />
         </p>
       </div>
     ),
@@ -676,99 +611,124 @@ export function Phone({ id, look = plumberLook }) {
         <p className="hd left">
           <b>Facebook</b>
           <span>
-            <Icon n="search" />
-            <Icon n="chat" />
+            <Icon n="plus" s={21} />
+            <Icon n="search" s={21} />
+            <Icon n="chat" s={21} />
           </span>
         </p>
         <div className="card1">
           <p className="by">
-            <Logo />
+            <Logo s={40} />
             <span>
               <b>Your Company</b>
-              <small>Sponsored · Near you</small>
+              <small>
+                {"Sponsored · "}
+                <Icon n="web" s={11} />
+              </small>
             </span>
+            <Icon n="more" s={20} />
           </p>
-          <p className="txt">Cold shower this morning? Our crews have openings today.</p>
+          <p className="txt">
+            Cold shower this morning? We have openings today. Clear price before we start.
+          </p>
           <div className="pic tall1">
-            <HouseArt />
+            <Photo n="sink" at="60% 50%" />
           </div>
           <p className="offer1">
             <span>
-              <small>yourcompany.com</small>
+              <small>YOURCOMPANY.COM</small>
               <b>Free quote today</b>
             </span>
             <em>Get quote</em>
           </p>
+          <p className="cnts">
+            <span>👍❤️ 48</span>
+            <span>12 comments · 5 shares</span>
+          </p>
           <p className="acts1">
             <span>
-              <Icon n="like" s={16} />
+              <Icon n="like" s={18} />
               Like
             </span>
             <span>
-              <Icon n="chat" s={16} />
+              <Icon n="chat" s={18} />
               Comment
             </span>
             <span>
-              <Icon n="share" s={16} />
+              <Icon n="share" s={18} />
               Share
             </span>
           </p>
         </div>
         <div className="card1">
           <p className="by">
-            <Face t="MJ" c="#d98a5b" />
+            <Face t="MJ" c="#d98a5b" s={40} />
             <span>
               <b>A neighbor</b>
-              <small>2 h</small>
+              <small>
+                {"2 h · "}
+                <Icon n="user" s={11} />
+              </small>
             </span>
+            <Icon n="more" s={20} />
           </p>
-          <p className="txt">Anyone know a good plumber?</p>
+          <p className="txt">Anyone know a good plumber? Ours just retired.</p>
         </div>
       </>
     ),
     instagram: (
       <>
-        <p className="hd left">
+        <p className="hd left plain0">
           <b>Instagram</b>
           <span>
-            <Icon n="heart" />
-            <Icon n="send" />
+            <Icon n="heart" s={23} />
+            <Icon n="send" s={23} />
           </span>
         </p>
         <p className="rings">
           {[
-            ["YC", "#480066", "You"],
-            ["AK", "#d98a5b", "Ana"],
-            ["LB", "#2f7a5d", "Lee"],
-            ["SR", "#3f7fb0", "Sam"],
-          ].map(([a, c, d]) => (
-            <span key={a}>
-              <Face t={a} c={c} s={46} />
-              <small>{d}</small>
+            ["YC", "#480066", "Your story"],
+            ["AK", "#d98a5b", "ana.k"],
+            ["LB", "#2f7a5d", "leeb"],
+            ["SR", "#3f7fb0", "sam_r"],
+            ["TP", "#8b5a9f", "tpark"],
+          ].map(([initials, color, name]) => (
+            <span key={initials}>
+              <Face t={initials} c={color} s={56} />
+              <small>{name}</small>
             </span>
           ))}
         </p>
         <p className="by pad">
-          <Logo s={30} />
+          <Logo s={32} />
           <span>
             <b>yourcompany</b>
-            <small>Your town</small>
+            <small>Your Town</small>
           </span>
+          <Icon n="more" s={20} />
         </p>
         <div className="pic sq">
-          <BeforeAfterArt />
+          <span className="half">
+            <Photo n="old" at="50% 60%" />
+          </span>
+          <span className="half">
+            <Photo n="new" at="50% 60%" />
+          </span>
           <span className="tag1">Before</span>
           <span className="tag1 r">After</span>
         </div>
         <p className="icons">
-          <Icon n="heart" s={22} fill />
-          <Icon n="chat" s={22} />
-          <Icon n="send" s={22} />
-          <Icon n="save" s={22} />
+          <Icon n="heart" s={25} fill />
+          <Icon n="chat" s={25} />
+          <Icon n="send" s={25} />
+          <Icon n="save" s={25} />
         </p>
         <p className="txt pad">
+          <b>214 likes</b>
+          <br />
           <b>yourcompany</b>
-          {" Old tank out, new one in. Hot water by dinner."}
+          {" Old tank out, new one in. Hot water by dinner. 🔧"}
+          <small className="blk">2 hours ago</small>
         </p>
         <Dock l={["home", "search", "plus", "play", "user"]} />
       </>
@@ -776,57 +736,64 @@ export function Phone({ id, look = plumberLook }) {
     reddit: (
       <>
         <p className="hd left">
+          <Icon n="menu" s={21} />
           <b>Reddit</b>
           <span>
-            <Icon n="search" />
-            <Icon n="user" />
+            <Icon n="search" s={21} />
+            <i className="me">S</i>
           </span>
         </p>
         <div className="card1">
           <p className="by">
-            <Face t="h" c="#2f7a5d" s={28} />
+            <Face t="h" c="#2f7a5d" s={26} />
             <span>
-              <b>Home owners group</b>
-              <small>4 h</small>
+              <b className="in0">Home owners group</b> <small className="in0">· 4h</small>
             </span>
+            <Icon n="more" s={18} />
           </p>
           <b className="h2x">Is it worth fixing a 12-year-old water heater?</b>
-          <p className="txt">It’s leaking from the bottom. The repair quote seems high.</p>
+          <p className="txt">It’s leaking from the bottom and the repair quote seems high.</p>
+          <div className="pic rnd0">
+            <Photo n="old" at="50% 78%" />
+          </div>
           <p className="votes">
             <span>
-              <Icon n="up" s={14} />
-              Vote
-              <Icon n="down" s={14} />
+              <Icon n="up" s={16} />
+              86
+              <Icon n="down" s={16} />
             </span>
             <span>
-              <Icon n="chat" s={14} />
-              Replies
+              <Icon n="chat" s={16} />
+              23
             </span>
             <span>
-              <Icon n="share" s={14} />
+              <Icon n="share" s={16} />
+              Share
             </span>
           </p>
         </div>
         <div className="card1 rep">
           <p className="by">
-            <Logo s={28} />
+            <Logo s={26} />
             <span>
-              <b>Your Company</b>
-              <small>Local plumber · 1 h</small>
+              <b className="in0">Your Company</b> <small className="in0">· Local plumber · 1h</small>
             </span>
           </p>
           <p className="txt">
             We’re a plumbing company, so weigh this as you like. A leak at the bottom means the tank itself is
             gone. Don’t pay to repair it.
           </p>
-          <p className="txt">Check the date on the label. Past 10 years, put the money toward a new one.</p>
-          <p className="votes">
+          <p className="txt">Past 10 years, put the money toward a new one.</p>
+          <p className="votes flat">
             <span>
-              <Icon n="up" s={14} />
-              Helpful
-              <Icon n="down" s={14} />
+              <Icon n="up" s={16} />
+              41
+              <Icon n="down" s={16} />
             </span>
-            <span>Reply</span>
+            <span>
+              <Icon n="chat" s={16} />
+              Reply
+            </span>
           </p>
         </div>
       </>
@@ -834,37 +801,55 @@ export function Phone({ id, look = plumberLook }) {
     x: (
       <>
         <p className="hd left">
+          <i className="me">S</i>
           <b>X</b>
-          <span>
-            <Icon n="search" />
-          </span>
+          <Icon n="more" s={20} />
         </p>
         <p className="tabz tw2">
           <span className="onn">For you</span>
           <span>Following</span>
         </p>
         {[
-          ["Freeze warning tonight. Let your taps drip and open the cabinet doors.", "12 m"],
-          ["Know where your main shut-off is? Find it now, before you need it.", "3 h"],
-          ["We’re on call all night if a pipe bursts.", "5 h"],
-        ].map(([a, c], index) => (
-          <div key={a} className="tw">
-            <Logo s={36} />
+          [
+            "Freeze warning tonight. Let your taps drip and open the cabinet doors under your sinks.",
+            "12m",
+            "9",
+            "31",
+            "120",
+          ],
+          ["Know where your main shut-off is? Find it now, before you need it.", "3h", "4", "12", "57"],
+          ["We’re on call all night if a pipe bursts. (555) 010-0142", "5h", "2", "8", "33"],
+        ].map(([text, time, replies, shares, likes], index) => (
+          <div key={text} className="tw">
+            <Logo s={40} />
             <div>
               <p>
-                <b>Your Company</b> <small>{c}</small>
+                <b>Your Company</b>{" "}
+                <small>
+                  {"@yourcompany · "}
+                  {time}
+                </small>
               </p>
-              <p className="txt">{a}</p>
+              <p className="txt">{text}</p>
               {index === 0 && (
                 <div className="pic low">
-                  <HouseArt />
+                  <Photo n="house" at="60% 40%" />
                 </div>
               )}
               <p className="icons sm">
-                <Icon n="chat" s={15} />
-                <Icon n="up" s={15} />
-                <Icon n="heart" s={15} />
-                <Icon n="share" s={15} />
+                <span>
+                  <Icon n="chat" s={16} />
+                  {replies}
+                </span>
+                <span>
+                  <Icon n="share" s={16} />
+                  {shares}
+                </span>
+                <span>
+                  <Icon n="heart" s={16} />
+                  {likes}
+                </span>
+                <Icon n="save" s={16} />
               </p>
             </div>
           </div>
@@ -875,168 +860,222 @@ export function Phone({ id, look = plumberLook }) {
       <div className="web">
         <AddressBar u="yourcompany.com" />
         <p className="nav1">
-          <Logo s={28} />
+          <Logo s={30} />
           <b>Your Company</b>
-          <Icon n="menu" />
+          <Icon n="menu" s={22} />
         </p>
         <div className="hero1">
-          <Art />
+          {mainPhoto}
           <div>
             <b>{look.line}</b>
             <p>
               <Stars />
             </p>
+            <p className="cta1">
+              <Icon n="phone" s={18} />
+              Tap to call
+            </p>
           </div>
         </div>
-        <p className="cta1">
-          <Icon n="phone" s={17} />
-          Tap to call
-        </p>
         <p className="trust">
           <span>
-            <Icon n="shield" s={18} />
+            <Icon n="shield" s={20} />
             Insured
           </span>
           <span>
-            <Icon n="clock" s={18} />
+            <Icon n="clock" s={20} />
             Open now
           </span>
           <span>
-            <Icon n="tick" s={18} />
+            <Icon n="tick" s={20} />
             Clear prices
           </span>
         </p>
-        <b className="h">How can we help?</b>
-        {services.slice(0, 3).map((item) => (
-          <p key={item} className="svcx">
-            {item}
-            <Icon n="next" s={15} />
-          </p>
-        ))}
+        <b className="h big0">How can we help?</b>
+        <div className="svcs">
+          {services.slice(0, 3).map((service, index) => (
+            <p key={service}>
+              <i className="thumb">{[secondPhoto, thirdPhoto, mainPhoto][index]}</i>
+              <span>{service}</span>
+              <Icon n="next" s={16} />
+            </p>
+          ))}
+        </div>
       </div>
     ),
     landing: (
       <div className="web">
         <AddressBar u="yourcompany.com/water-heater" />
         <div className="top1">
-          <small>This week only</small>
-          <b>A new water heater, installed this week</b>
-          <p>
-            <Icon n="tick" s={15} />
-            Clear price before we start
-          </p>
-          <p>
-            <Icon n="tick" s={15} />
-            Licensed and insured
-          </p>
+          <Photo n="new" at="50% 35%" />
+          <div>
+            <small>This week only</small>
+            <b>A new water heater, installed this week</b>
+            <p>
+              <Icon n="tick" s={16} />
+              Clear price before we start
+            </p>
+            <p>
+              <Icon n="tick" s={16} />
+              Licensed and insured
+            </p>
+          </div>
         </div>
         <div className="form1">
-          <b className="h">Get a free quote</b>
-          <p className="fld">Sam Rivera</p>
+          <b className="h big0">Get a free quote</b>
+          <p className="fld">
+            <small>Name</small>Sam Rivera
+          </p>
           <p className="fld onn">
-            (555) 010-0142
+            <small>Phone</small>(555) 010-0142
             <i />
           </p>
-          <p className="cta1">Get my quote</p>
-          <small>We call back in minutes.</small>
+          <p className="cta1">Get my free quote</p>
+          <small>We call back in minutes. No spam.</small>
         </div>
-        <div className="pic low">
-          <HouseArt />
-        </div>
+        <p className="quote0">
+          <Stars />
+          “Example review from a happy customer goes here.”
+        </p>
       </div>
     ),
     video: (
       <div className="full vid">
-        <PersonArt />
-        <p className="pgbar">
-          <i />
-        </p>
+        <Photo n="new" at="50% 40%" />
         <p className="hd clear">
-          <b>Your video</b>
+          <b>For you</b>
         </p>
         <p className="rail">
-          <Icon n="heart" s={27} fill />
-          <Icon n="chat" s={27} />
-          <Icon n="share" s={27} />
+          <span>
+            <Logo s={44} />
+          </span>
+          <span>
+            <Icon n="heart" s={30} fill />
+            1.2K
+          </span>
+          <span>
+            <Icon n="chat" s={30} />
+            48
+          </span>
+          <span>
+            <Icon n="save" s={30} />
+            96
+          </span>
+          <span>
+            <Icon n="share" s={30} />
+            Share
+          </span>
         </p>
         <div className="cap2">
-          <p className="by">
-            <Logo s={32} />
-            <b>Your Company</b>
-          </p>
           <p className="sub">
             {"“Three signs your "}
             <mark>water heater</mark>
             {" is about to go.”"}
           </p>
-          <small>Made with AI, approved by you</small>
+          <p className="by">
+            <b>yourcompany</b>
+          </p>
+          <small>Made with AI, approved by you · #homecare</small>
         </div>
+        <p className="pgbar">
+          <i />
+        </p>
       </div>
     ),
     text: (
-      <div className="chatx">
+      <div className="chatx im">
         <p className="hd">
-          <Icon n="back" />
+          <Icon n="back" s={24} />
           <span className="who1">
-            <Logo s={32} />
-            <small>Your Company</small>
+            <Logo s={44} />
+            <small>Your Company ›</small>
           </span>
-          <Icon n="phone" />
+          <Icon n="video" s={24} />
         </p>
         <div className="msgs">
-          <p className="missd">
-            <Icon n="phone" s={14} />
-            Missed call · 8:42 pm
-          </p>
-          <p className="us inn">Sorry we missed you. How can we help?</p>
+          <small className="when0">
+            <b>Missed call</b>
+            {" · Today 8:42 PM"}
+          </small>
+          <p className="us inn">Hi, this is Your Company. Sorry we missed you! How can we help?</p>
           <p className="them">{look.need}</p>
-          <p className="us inn">We have tomorrow at 9 am. Shall I book it?</p>
+          <p className="us inn">We can help with that. We have tomorrow at 9 AM. Shall I book it?</p>
           <p className="them">Yes please!</p>
           <div className="ev">
             <i>
-              <small>Tue</small>14
+              <small>TUE</small>14
             </i>
             <span>
               <b>You’re booked</b>
-              <small>Tomorrow, 9:00 am</small>
+              <small>Tomorrow, 9:00 AM</small>
             </span>
-            <Icon n="tick" s={20} />
+            <Icon n="tick" s={22} />
           </div>
-          <small className="sent">Sent while you were busy</small>
+          <small className="sent">Delivered</small>
         </div>
         <p className="type">
-          Text message
-          <Icon n="send" s={18} />
+          <Icon n="plus" s={20} />
+          <span>Text message</span>
+          <Icon n="mic" s={19} />
         </p>
+      </div>
+    ),
+    ring: (
+      <div className="ring inc">
+        {mainPhoto}
+        <div className="veil" />
+        <small>Incoming call</small>
+        <b className="nm">(555) 010-0142</b>
+        <span className="tm">New customer</span>
+        <div className="incb">
+          <span>
+            <i className="no">
+              <Icon n="end" s={32} fill />
+            </i>
+            Decline
+          </span>
+          <span>
+            <i className="yes">
+              <Icon n="phone" s={30} fill />
+            </i>
+            Accept
+          </span>
+        </div>
       </div>
     ),
     call: (
       <div className="ring">
+        {mainPhoto}
+        <div className="veil" />
         <small>Answered by your AI receptionist</small>
-        <b className="nm">New caller</b>
-        <span className="tm">00:24</span>
-        <div className="orb">
-          <i />
-          <i />
-          <Icon n="phone" s={36} fill />
-        </div>
-        <Wave n={26} />
+        <b className="nm">(555) 010-0142</b>
+        <span className="tm">New caller · 00:24</span>
+        <Wave n={34} />
         <div className="said">
           <p>“Thanks for calling Your Company. What’s going on?”</p>
-          <p className="c">“I need someone first thing.”</p>
-          <p>“I can get someone to you at 7 am. What’s the address?”</p>
+          <p className="c">“I need someone first thing tomorrow.”</p>
+          <p>“I can get someone to you at 7 AM. What’s the address?”</p>
         </div>
-        <p className="keys">
-          <span>
-            <Icon n="mute" s={22} />
-          </span>
-          <span className="off">
-            <Icon n="end" s={24} fill />
-          </span>
-          <span>
-            <Icon n="user" s={22} />
-          </span>
-        </p>
+        <div className="pad6">
+          {[
+            ["mute", "Mute"],
+            ["keys", "Keypad"],
+            ["speak", "Speaker"],
+            ["plus", "Add"],
+            ["user", "Take over"],
+            ["doc", "Notes"],
+          ].map(([icon, name]) => (
+            <span key={name}>
+              <i>
+                <Icon n={icon} s={25} />
+              </i>
+              {name}
+            </span>
+          ))}
+        </div>
+        <span className="off0">
+          <Icon n="end" s={30} fill />
+        </span>
       </div>
     ),
     email: (
@@ -1051,12 +1090,12 @@ export function Phone({ id, look = plumberLook }) {
           <Logo s={34} />
           <span>
             <b>Your Company</b>
-            <small>to Sam · 8:05 am</small>
+            <small>to Sam · 8:05 AM</small>
           </span>
         </p>
         <div className="letter">
           <div className="pic low">
-            <HouseArt />
+            <Photo n="house" at="60% 60%" />
           </div>
           <div className="inn">
             <p>Hi Sam,</p>
@@ -1081,7 +1120,7 @@ export function Phone({ id, look = plumberLook }) {
     crm: (
       <>
         <p className="hd left">
-          <b>Your leads</b>
+          <b>Your customers</b>
           <span>
             <Icon n="search" />
             <Icon n="bell" />
@@ -1090,7 +1129,7 @@ export function Phone({ id, look = plumberLook }) {
         <div className="toast">
           <Icon n="bell" s={18} />
           <span>
-            <b>New lead from Google Maps</b>
+            <b>New customer from Google Maps</b>
             <small>Call Sam back now</small>
           </span>
         </div>
@@ -1106,14 +1145,14 @@ export function Phone({ id, look = plumberLook }) {
           ["LK", "Lee K.", "Drain · Local ads", "Booked", "b", "#d98a5b"],
           ["JM", "Jo M.", "Leak repair · Facebook", "Done", "d", "#2f7a5d"],
           ["TB", "Tom B.", "Water heater · Call", "Quote sent", "q1", "#8b86a0"],
-        ].map(([a, c, d, e, f, g]) => (
-          <div key={c} className="ld">
-            <Face t={a} c={g} />
+        ].map(([initials, name, job, stage, look, color]) => (
+          <div key={name} className="ld">
+            <Face t={initials} c={color} />
             <span>
-              <b>{c}</b>
-              <small>{d}</small>
+              <b>{name}</b>
+              <small>{job}</small>
             </span>
-            <em className={f}>{e}</em>
+            <em className={look}>{stage}</em>
           </div>
         ))}
         <Dock l={["home", "chat", "cal", "user"]} />
@@ -1135,8 +1174,8 @@ export function Phone({ id, look = plumberLook }) {
           <Logo s={54} />
           <b className="h2x">How was your visit?</b>
           <p className="five">
-            {[1, 2, 3, 4, 5].map((item) => (
-              <i key={item} style={{ animationDelay: `${0.35 + 0.13 * item}s` }}>
+            {[1, 2, 3, 4, 5].map((star) => (
+              <i key={star} style={{ animationDelay: `${0.35 + 0.13 * star}s` }}>
                 ★
               </i>
             ))}
@@ -1170,15 +1209,15 @@ export function Phone({ id, look = plumberLook }) {
           <p className="them">Done. Here’s what I did:</p>
           {[
             ["doc", "Invoice sent to Ana", "Just now"],
-            ["bell", "Call Sam", "Reminder, 3:00 pm"],
-          ].map(([a, c, d]) => (
-            <div key={c} className="did1">
+            ["bell", "Call Sam", "Reminder, 3:00 PM"],
+          ].map(([icon, title, note]) => (
+            <div key={title} className="did1">
               <i>
-                <Icon n={a} s={18} />
+                <Icon n={icon} s={18} />
               </i>
               <span>
-                <b>{c}</b>
-                <small>{d}</small>
+                <b>{title}</b>
+                <small>{note}</small>
               </span>
               <Icon n="tick" s={18} />
             </div>
@@ -1207,11 +1246,11 @@ export function Phone({ id, look = plumberLook }) {
             ["Maps", 64, "#6ec1e4"],
             ["Website", 45, "#a45ee0"],
             ["Facebook", 24, "#dc960f"],
-          ].map(([a, c, d]) => (
-            <p key={a} className="mt1">
-              <span>{a}</span>
+          ].map(([name, share, color]) => (
+            <p key={name} className="mt1">
+              <span>{name}</span>
               <i>
-                <u style={{ width: `${c}%`, background: d }} />
+                <u style={{ width: `${share}%`, background: color }} />
               </i>
             </p>
           ))}
@@ -1233,16 +1272,16 @@ export function Phone({ id, look = plumberLook }) {
         {[
           ["Price question", "Maps · 2 min", "Call back"],
           ["Drain cleaning", "Website · 3 min", "Booked"],
-        ].map(([a, c, d]) => (
-          <div key={a} className="ld">
+        ].map(([name, from, result]) => (
+          <div key={name} className="ld">
             <i className="pl">
               <Icon n="phone" s={15} />
             </i>
             <span>
-              <b>{a}</b>
-              <small>{c}</small>
+              <b>{name}</b>
+              <small>{from}</small>
             </span>
-            <em className={d === "Booked" ? "b" : "n"}>{d}</em>
+            <em className={result === "Booked" ? "b" : "n"}>{result}</em>
           </div>
         ))}
       </>
@@ -1255,7 +1294,7 @@ export function Phone({ id, look = plumberLook }) {
         </p>
         <div className="kpi">
           <p>
-            <small>Leads</small>
+            <small>New calls</small>
             <b>42</b>
           </p>
           <p>
@@ -1268,7 +1307,7 @@ export function Phone({ id, look = plumberLook }) {
           </p>
         </div>
         <div className="card1">
-          <p className="cap">Leads each week</p>
+          <p className="cap">New calls each week</p>
           <svg className="line1" viewBox="0 0 250 96" aria-hidden="true">
             <path d="M0 24h250M0 48h250M0 72h250" stroke="#ece5f0" />
             <path d="M0 96V78L62 64 125 58 188 34 250 14V96z" fill="#d8eff9" />
@@ -1293,17 +1332,17 @@ export function Phone({ id, look = plumberLook }) {
                 [11, 19, "#6ec1e4"],
                 [8, 30, "#a45ee0"],
                 [4, 38, "#dc960f"],
-              ].map(([a, c, d]) => (
+              ].map(([count, before, color]) => (
                 <circle
-                  key={d}
+                  key={color}
                   cx="21"
                   cy="21"
                   r="15.9"
                   fill="none"
-                  stroke={d}
+                  stroke={color}
                   strokeWidth="7"
-                  strokeDasharray={`${a / 0.42 - 1} ${101 - a / 0.42}`}
-                  strokeDashoffset={25 - c / 0.42}
+                  strokeDasharray={`${count / 0.42 - 1} ${101 - count / 0.42}`}
+                  strokeDashoffset={25 - before / 0.42}
                 />
               ))}
             </svg>
@@ -1313,11 +1352,11 @@ export function Phone({ id, look = plumberLook }) {
                 ["Maps", 11, "#6ec1e4"],
                 ["Website", 8, "#a45ee0"],
                 ["Facebook", 4, "#dc960f"],
-              ].map(([a, c, d]) => (
-                <li key={a}>
-                  <i style={{ background: d }} />
-                  {a}
-                  <b>{c}</b>
+              ].map(([name, count, color]) => (
+                <li key={name}>
+                  <i style={{ background: color }} />
+                  {name}
+                  <b>{count}</b>
                 </li>
               ))}
             </ul>
@@ -1330,7 +1369,7 @@ export function Phone({ id, look = plumberLook }) {
       </>
     ),
   }[id];
-  const dark = id === "call" || id === "video";
+  const dark = id === "call" || id === "ring" || id === "video";
   return (
     <div
       className={`fone s-${id}`}
@@ -1340,30 +1379,34 @@ export function Phone({ id, look = plumberLook }) {
       <i className="key1" />
       <i className="key2" />
       <div className={`fscreen ${dark ? "dk" : ""}`}>
-        <p className="sbar">
-          <span>{id === "call" ? "2:14" : "9:41"}</span>
-          <i />
-          <svg width="44" height="13" viewBox="0 0 44 13" fill="currentColor" aria-hidden="true">
-            <path d="M0 9h3v4H0zM5 6h3v7H5zM10 3h3v10h-3z" />
-            <rect
-              x="20"
-              y="1.5"
-              width="20"
-              height="10"
-              rx="3"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.4"
-            />
-            <rect x="22" y="3.5" width="14" height="6" rx="1.5" />
-            <path d="M41.5 5h1.5v3h-1.5z" />
-          </svg>
-        </p>
-        <div key={id} className="fbody">
-          {screen}
+        <div className="fscale">
+          <p className="sbar">
+            <span>{id === "call" ? "2:14" : "9:41"}</span>
+            <i />
+            <svg width="66" height="14" viewBox="0 0 66 14" fill="currentColor" aria-hidden="true">
+              <path d="M0 9.5h3V13H0zM4.7 7h3v6h-3zM9.4 4.2h3V13h-3zM14.1 1h3v12h-3z" />
+              <path d="M29 3.2c2.6 0 5 1 6.800 2.700l1.100-1.200A11.400 11.400 0 0 0 29 1.500 11.400 11.400 0 0 0 21.100 4.700l1.100 1.200A9.800 9.800 0 0 1 29 3.200zm0 3.700c1.600 0 3.100.6 4.200 1.700l1.200-1.200A7.700 7.700 0 0 0 29 5.200a7.700 7.700 0 0 0-5.400 2.200l1.200 1.200A6 6 0 0 1 29 6.900zm-2.900 3.100L29 13l2.900-3a4.100 4.100 0 0 0-5.800 0z" />
+              <rect
+                x="41.500"
+                y="1.500"
+                width="21"
+                height="11"
+                rx="3.400"
+                fill="none"
+                stroke="currentColor"
+                opacity=".4"
+              />
+              <rect x="43.200" y="3.200" width="15" height="7.600" rx="2" />
+              <path d="M64 5v4c.9-.3 1.500-1.100 1.500-2S64.900 5.300 64 5z" opacity=".5" />
+            </svg>
+          </p>
+          <div key={id} className="fbody">
+            {screens}
+          </div>
+          <i className="bar0" />
         </div>
-        <i className="bar0" />
       </div>
+      <i className="glass" />
     </div>
   );
 }

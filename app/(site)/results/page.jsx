@@ -5,14 +5,26 @@ import { AdSpend } from "@/components/AdSpend";
 import { AllStories } from "@/components/Story";
 import { Explore } from "@/components/Explore";
 import { Phone } from "@/components/Phone";
+import { Portfolio } from "@/components/Portfolio";
 import { Arrange } from "@/components/Arrange";
 import { PageSchema } from "@/components/PageSchema";
 import { pageMeta } from "@/lib/metadata";
 export const generateMetadata = () => pageMeta("/results");
 export default async function ResultsPage() {
   const t = await getCopy("results");
+  const { cases } = await getCopy("portfolio");
   return (
     <Arrange page="results">
+      <section key="numbers" className="band night" id="results">
+        <div className="wrap">
+          <Heading level={1} at="results.realClientsRealNumbers">
+            {t.realClientsRealNumbers}
+          </Heading>
+          <p className="lead">{t.everyNumberComesStraight}</p>
+          <Portfolio list={cases} level="h2" />
+          <p className="small st-end">{t.clientsPrivate}</p>
+        </div>
+      </section>
       <AllStories key="stories" at="results.ownersTellItBetterThan" title={t.ownersTellItBetterThan} />
       <section key="count" className="band lilac">
         <div className="wrap">

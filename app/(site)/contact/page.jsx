@@ -14,14 +14,16 @@ export default async function ContactPage() {
   return (
     <Arrange page="contact">
       <section key="book" className="band ice">
-        <div className="wrap split">
-          <div>
-            <Heading level={1} at="contact.bookAFreeCall">
-              {t.bookAFreeCall}
-            </Heading>
-            <p className="lead">{t.n30MinutesPlainAnswersNo}</p>
-            <p className="mt-s">{t.youllLeaveWithAPlan}</p>
-            <div className="mt">
+        <div className="wrap split bookp">
+          <div className="bk1">
+            <div>
+              <Heading level={1} at="contact.bookAFreeCall">
+                {t.bookAFreeCall}
+              </Heading>
+              <p className="lead">{t.n30MinutesPlainAnswersNo}</p>
+              <p className="mt-s">{t.youllLeaveWithAPlan}</p>
+            </div>
+            <div className="mt bk2">
               <ContactDetails />
             </div>
           </div>

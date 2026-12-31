@@ -4,7 +4,7 @@ import Link from "next/link";
 import { AdSpend } from "@/components/AdSpend";
 import { ContactDetails } from "@/components/ContactDetails";
 import { Explore } from "@/components/Explore";
-import { HowItWorks } from "@/components/HowItWorks";
+import { EasySteps } from "@/components/EasySteps";
 import { Phone } from "@/components/Phone";
 import { Arrange } from "@/components/Arrange";
 import { PageSchema } from "@/components/PageSchema";
@@ -158,7 +158,7 @@ export default async function AboutPage() {
         </div>
       </section>
       <AdSpend key="spend" />
-      <HowItWorks key="steps" />
+      <EasySteps key="steps" />
       <section key="fit" className="band ice">
         <div className="wrap">
           <Heading level={2} at="about.areWeRightForYou">
@@ -188,8 +188,8 @@ export default async function AboutPage() {
             </div>
           </div>
           <p className="mt">
-            <Link href="/qualify" className="btn">
-              {t.checkIfYouQualify}
+            <Link href="/plans" className="btn">
+              {t.explorePlans}
             </Link>
           </p>
         </div>

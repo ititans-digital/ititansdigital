@@ -13,10 +13,13 @@ import {
   findTrade,
   midSentence,
   money,
+  hasPromise,
   promisedLeads,
+  roundish,
   valueEstimate,
 } from "@/lib/pricing";
 import { readVisitor, saveVisitor, track } from "@/lib/visitor";
+import { savedWant, updateWant, useWant } from "@/lib/want";
 import { groupWords } from "@/lib/words";
 
 export function Value({ settings, trade, first, hero }) {
@@ -41,11 +44,42 @@ export function Value({ settings, trade, first, hero }) {
       setPicked(start);
       setJobs(groupWords(findTrade(settings, start).group).start);
     }
+    const want = savedWant(settings);
+    if (!trade && want.trade && want.trade.id === start) {
+      setJobs(want.jobs);
+      if (want.rate) setWinRate(String(want.rate / 10));
+      updateWant(want);
+    }
     if (shared.jobValue && (!trade || shared.trade === trade)) {
       setJobValue(String(shared.jobValue));
     }
     setPerson((prev) => ({ ...prev, name: saved.name ?? "", email: saved.email ?? "" }));
   }, []);
+  /** Tells the rest of the page about the goal, so the plans show the same numbers. */
+  const share = (changes) => {
+    const id = changes.trade ?? picked;
+    const wins = Number(changes.winRate ?? winRate);
+    if (id)
+      updateWant({
+        trade: findTrade(settings, id),
+        jobs: changes.jobs ?? jobs,
+        rate: wins > 0 ? 10 * wins : undefined,
+      });
+  };
+  const changeWinRate = (value) => {
+    setWinRate(value);
+    share({ winRate: value });
+  };
+  const want = useWant();
+  useEffect(() => {
+    if (!want.trade || (trade && want.trade.id !== trade)) return;
+    if (want.trade.id !== picked) {
+      setPicked(want.trade.id);
+      setJobValue("");
+    }
+    setJobs(want.jobs);
+    setWinRate(want.rate ? String(want.rate / 10) : "");
+  }, [want]);
   const begin = () => {
     if (!started.current) {
       started.current = true;
@@ -59,6 +93,8 @@ export function Value({ settings, trade, first, hero }) {
     ...(Number(winRate) > 0 ? { jobRate: 10 * Number(winRate) } : {}),
   };
   const result = info ? valueEstimate(settings, answers) : null;
+  /** Without a known value, an example from the group of businesses. */
+  const example = info && !result ? roundish(jobs * Number(words.money)) : 0;
   const needsValue = info && !info.jobValue;
   const needsRate = info && !info.jobRate;
   const editFields = (
@@ -72,7 +108,7 @@ export function Value({ settings, trade, first, hero }) {
         />
       </Field>
       <Field label="Out of 10 people who contact you, how many say yes?">
-        <select value={winRate} onChange={(event) => setWinRate(event.target.value)}>
+        <select value={winRate} onChange={(event) => changeWinRate(event.target.value)}>
           <option value="">
             {info?.jobRate ? `Use the average (about ${Math.round(info.jobRate / 10)})` : "Choose a number"}
           </option>
@@ -91,6 +127,7 @@ export function Value({ settings, trade, first, hero }) {
         onSubmit={(event) => {
           event.preventDefault();
           begin();
+          if (info) share({});
           if (!info) return setError("Choose your kind of business.");
           if (needsValue && !(Number(jobValue) > 0))
             return setError(`Add what one ${words.one} is worth. A rough number is fine.`);
@@ -128,6 +165,7 @@ export function Value({ settings, trade, first, hero }) {
           onChange={(value) => {
             begin();
             setJobs(value);
+            share({ jobs: value });
           }}
         />
         {result && (
@@ -135,13 +173,28 @@ export function Value({ settings, trade, first, hero }) {
             <p>That could bring in about</p>
             <p className="score">{money(result.revenue)}</p>
             <p>
-              <strong>more revenue every month</strong>
+              <strong>more money every month</strong>
             </p>
             <p className="small">
               {"At "}
               {money(result.value)}
               {" for each "}
               {words.one}, before your own costs. An estimate, not a promise.
+            </p>
+          </div>
+        )}
+        {example > 0 && (
+          <div className="live">
+            <p>That could bring in about</p>
+            <p className="score">{money(example)}</p>
+            <p>
+              <strong>more money every month</strong>
+            </p>
+            <p className="small">
+              {"If one "}
+              {words.one}
+              {" is worth "}
+              {money(Number(words.money))}. That’s only an example. Type your own number below.
             </p>
           </div>
         )}
@@ -153,10 +206,12 @@ export function Value({ settings, trade, first, hero }) {
             onPick={(value) => {
               begin();
               setPicked(value);
-              setJobs(groupWords(findTrade(settings, value).group).start);
+              const first = groupWords(findTrade(settings, value).group).start;
+              setJobs(first);
               setJobValue("");
               setWinRate("");
               setError("");
+              share({ trade: value, jobs: first, winRate: "" });
             }}
           />
         )}
@@ -172,7 +227,7 @@ export function Value({ settings, trade, first, hero }) {
         )}
         {needsRate && (
           <Field label="Out of 10 people who contact you, how many say yes?">
-            <select value={winRate} onChange={(event) => setWinRate(event.target.value)}>
+            <select value={winRate} onChange={(event) => changeWinRate(event.target.value)}>
               <option value="">Choose a number</option>
               {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((item) => (
                 <option key={item}>{item}</option>
@@ -186,7 +241,9 @@ export function Value({ settings, trade, first, hero }) {
           </p>
         )}
         <p style={{ marginTop: 20 }}>
-          <button className="btn solid wide">{result ? "See what it would take" : "Show my number"}</button>
+          <button className="btn solid wide">
+            {info ? "See what it costs" : "See how much I could make"}
+          </button>
         </p>
         <p style={{ marginTop: 14, textAlign: "center" }}>
           <Explore pale />
@@ -194,6 +251,7 @@ export function Value({ settings, trade, first, hero }) {
       </form>
     );
   const showCost = step === "full";
+  const canBuy = hasPromise(info) && !!result.plan && result.worth !== "no";
   return (
     <div className="card value">
       <div ref={resultRef} tabIndex={-1} style={{ outline: "none" }}>
@@ -205,7 +263,7 @@ export function Value({ settings, trade, first, hero }) {
         </p>
         <p className="score">{money(result.revenue)}</p>
         <p style={{ fontSize: 20 }}>
-          <strong>more revenue every month</strong>
+          <strong>more money every month</strong>
         </p>
         <p className="small" style={{ marginTop: 8 }}>
           {"At "}
@@ -216,11 +274,11 @@ export function Value({ settings, trade, first, hero }) {
       </div>
       {showCost && result.investment !== null && (
         <>
-          <h3 style={{ marginTop: 28 }}>What it would take</h3>
+          <h3 style={{ marginTop: 28 }}>What it costs</h3>
           <dl className="sum">
             <div>
               <dt>
-                Leads you’d need
+                New calls you’d need
                 <small>
                   {"if about "}
                   {result.rate % 10 ? `${result.rate} in 100` : `${result.rate / 10} in 10`}
@@ -231,11 +289,11 @@ export function Value({ settings, trade, first, hero }) {
             </div>
             <div>
               <dt>
-                Ad spend
+                Ads
                 <small>
                   {"about "}
                   {money(info.cpl)}
-                  {" a lead"}
+                  {" for each new call"}
                 </small>
               </dt>
               <dd>{money(result.spend)}</dd>
@@ -254,7 +312,7 @@ export function Value({ settings, trade, first, hero }) {
               <dd>{money(result.fee)}</dd>
             </div>
             <div className="total">
-              <dt>Extra investment a month</dt>
+              <dt>Total cost a month</dt>
               <dd>{money(result.investment)}</dd>
             </div>
           </dl>
@@ -269,7 +327,7 @@ export function Value({ settings, trade, first, hero }) {
             <p className="small" style={{ marginTop: 12 }}>
               {"These figures use averages. Our written promise is lower, to be safe: "}
               {promisedLeads(settings, info, result.plan, result.spend)}
-              {" leads in 100 days at this ad spend, on "}
+              {" new calls in 100 days at this ad budget, on "}
               {result.plan.name}
               {". "}
               <Link href="/plans#promise">See the terms</Link>
@@ -279,22 +337,31 @@ export function Value({ settings, trade, first, hero }) {
       )}
       {showCost && result.investment === null && (
         <p className="result-line">
-          {result.leads ? `You’d need about ${result.leads} leads a month. ` : ""}
-          {"We don’t have a lead cost we trust for "}
+          {result.leads ? `You’d need about ${result.leads} new calls a month. ` : ""}
+          {"We don’t know what a call costs for "}
           {midSentence(info.name)}
-          {" yet, so we won’t guess. We’ll work it out with you on a call."}
+          {" yet, so we won’t guess. We’ll work it out with you when we talk."}
         </p>
       )}
       {showCost && (
         <>
           <p style={{ marginTop: 22 }}>
-            <Link className="btn wide" href={`/qualify?trade=${picked}`}>
-              Check If You Qualify
-            </Link>
+            {canBuy ? (
+              <Link className="btn wide" href={`/buy/${result.plan.id}`}>
+                {"Get "}
+                {result.plan.name}
+              </Link>
+            ) : (
+              <Link className="btn wide" href="/contact">
+                Book a Free Call
+              </Link>
+            )}
           </p>
-          <p style={{ marginTop: 14, textAlign: "center" }}>
-            <Link href="/contact">Or book a call for exact numbers</Link>
-          </p>
+          {canBuy && (
+            <p style={{ marginTop: 14, textAlign: "center" }}>
+              <Link href="/contact">Or talk to us first</Link>
+            </p>
+          )}
           <p style={{ marginTop: 14, textAlign: "center" }}>
             <Explore plan={result.plan?.id} pale />
           </p>
@@ -315,11 +382,11 @@ export function Value({ settings, trade, first, hero }) {
           }}
           style={{ marginTop: 26, borderTop: "1px solid var(--line)", paddingTop: 22 }}
         >
-          <h3>{info.cpl ? "Now see what it would take" : "Get your numbers by email"}</h3>
+          <h3>{info.cpl ? "Now see what it costs" : "Get your results by email"}</h3>
           <p style={{ marginTop: 6 }}>
             {info.cpl
-              ? "Leads, ad spend and our fee. We’ll show you here and email you a copy."
-              : `We don’t have a lead cost we trust for ${midSentence(info.name)} yet. We’ll send what we do know, and work out the rest with you on a call.`}
+              ? "How many new calls you need, what the ads cost and our fee. We’ll show you here and email you a copy."
+              : `We don’t know what a call costs for ${midSentence(info.name)} yet. We’ll send what we do know, and work out the rest with you when we talk.`}
           </p>
           <Field label="Your name">
             <input
@@ -350,7 +417,7 @@ export function Value({ settings, trade, first, hero }) {
           )}
           <p style={{ marginTop: 18 }}>
             <button className="btn solid wide" disabled={busy}>
-              {busy ? "One moment…" : info.cpl ? "Show me the cost" : "Send my numbers"}
+              {busy ? "One moment…" : info.cpl ? "Show me what it costs" : "Email me my results"}
             </button>
           </p>
         </form>
@@ -364,7 +431,7 @@ export function Value({ settings, trade, first, hero }) {
       </button>
       <p className="small">
         {"This is an estimate, not a promise. "}
-        {info.cpl && showCost ? "Lead costs are published averages and change by area." : ""}
+        {info.cpl && showCost ? "What a call costs is a published average. It changes by area." : ""}
       </p>
     </div>
   );
