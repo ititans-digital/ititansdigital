@@ -1,0 +1,11 @@
+node_modules
+.next
+out
+.env*
+next-env.d.ts
+
+# Leads, bookings, the dashboard password and saved changes: never share these
+data
+
+# Made by npm run pack
+ititans-website.tar.gz

@@ -1,0 +1,24 @@
+{
+  "name": "ititans-website",
+  "version": "1.0.0",
+  "private": true,
+  "engines": { "node": ">=20.9" },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "password": "node scripts/password.mjs",
+    "pack": "node scripts/pack.mjs",
+    "words": "node scripts/words.mjs && node scripts/places.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.2.0",
+    "@fontsource-variable/figtree": "^5.2.0",
+    "mysql2": "^3.27.0",
+    "next": "16.5.3",
+    "node-html-parser": "^9.1.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sharp": "^0.35.6"
+  }
+}
