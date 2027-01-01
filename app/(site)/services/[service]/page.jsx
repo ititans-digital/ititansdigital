@@ -8,14 +8,21 @@ import { Faq } from "@/components/Faq";
 import { Phone } from "@/components/Phone";
 import { Arrange } from "@/components/Arrange";
 import { PageSchema } from "@/components/PageSchema";
+import { exampleNote, Words } from "@/components/service/Band";
 import { servicePages } from "@/components/service/pages";
+import { sceneOf } from "@/components/service/scenes";
+import { copy } from "@/lib/copy";
 import { pageMeta } from "@/lib/metadata";
 import { activeOffer, currentFee, money } from "@/lib/pricing";
 import { inSentence, servicesIn } from "@/lib/services";
+import "../scenes.css";
 import "./service.css";
 
-/** Backgrounds of the main heading. */
+/** Backgrounds of the main heading, for services without one of their own. */
 const stages = { found: "ink", chosen: "purple", booked: "night", tracking: "ink" };
+/** Keeps a word like “follow-ups” on one line. */
+const whole = (name) =>
+  name.split(/(\S+-\S+)/).map((part, at) => (at % 2 ? <em key={at} className="sv-keep">{part}</em> : part));
 const findService = async (params) => {
   const { services } = await getContent();
   const { service: id } = await params;
@@ -50,22 +57,29 @@ export default async function ServicePage({ params }) {
   const plan = settings.plans.find((item) => item.id === service.plan);
   // A service that was added in the dashboard has no drawings of its own.
   const own = Object.hasOwn(servicePages, service.id) ? servicePages[service.id] : {};
-  const { more = [], steps = "row", needs = "split" } = own;
+  const { more = [], steps = "row", needs = "split", side = "", says = {}, pairs } = own;
   const [One, Two, Three, Four] = more;
-  const related = servicesIn(services, service.group)
-    .filter((item) => item.id !== service.id)
-    .slice(0, 3);
+  const Scene = sceneOf(service.id);
+  const tone = own.tone ?? stages[group.id] ?? "ink";
+  const isPale = tone === "accent" || tone === "tint";
+  /** The heading of this service. When the shared one was changed in the dashboard, that one wins. */
+  const said = (part, name) =>
+    says[part] && t[name] === copy.service[name] ? <Words>{says[part]}</Words> : t[name];
+  const others = servicesIn(services, service.group).filter((item) => item.id !== service.id);
+  const related = pairs
+    ? pairs.flatMap(([id, why]) => services.filter((item) => item.id === id).map((item) => ({ ...item, why })))
+    : others.slice(0, 3);
   return (
     <div className={`sv ${group.id}`}>
       <Arrange page="service">
-        <section key="hero" className={`${stages[group.id] ?? "ink"} stage one`}>
-          <div className="wrap split mid">
+        <section key="hero" className={`${tone} stage one ${Scene ? `sv-top ${side}` : ""}`}>
+          <div className={`wrap ${Scene ? "" : "split mid"}`}>
             <div>
               <p>
                 <Link href={`/services#${group.id}`}>{group.name}</Link>
               </p>
               <Heading level={1} at="service.mainHeading">
-                {service.name}
+                {whole(service.name)}
               </Heading>
               <p className="promise1">{service.gain}</p>
               <p style={{ marginTop: 14, fontSize: 20, maxWidth: "32em" }}>{service.what}</p>
@@ -75,7 +89,7 @@ export default async function ServicePage({ params }) {
               >
                 {plan ? (
                   <>
-                    <Link href={`/buy/${plan.id}`} className="btn">
+                    <Link href={`/buy/${plan.id}`} className={isPale ? "btn solid" : "btn"}>
                       {fill(t.getItIn, { plan: plan.name })}
                     </Link>
                     <Explore plan={plan.id} pale />
@@ -83,7 +97,7 @@ export default async function ServicePage({ params }) {
                   </>
                 ) : (
                   <>
-                    <Link href="/contact" className="btn">
+                    <Link href="/contact" className={isPale ? "btn solid" : "btn"}>
                       {t.getAQuote}
                     </Link>
                     <Explore pale />
@@ -91,14 +105,23 @@ export default async function ServicePage({ params }) {
                 )}
               </p>
             </div>
-            <Phone id={service.phone} />
+            {Scene ? (
+              <div className="sv-pic">
+                <Scene />
+                <p className="small">
+                  <Words>{exampleNote}</Words>
+                </p>
+              </div>
+            ) : (
+              <Phone id={service.phone} />
+            )}
           </div>
         </section>
         {One && <One key="more1" />}
         <section key="steps" className={`band sv-steps ${steps}`}>
           <div className="wrap">
             <Heading level={2} at="service.whatWeDoForYou">
-              {t.whatWeDoForYou}
+              {said("steps", "whatWeDoForYou")}
             </Heading>
             <ol className="big4">
               {service.steps.map((step, index) => (
@@ -115,7 +138,7 @@ export default async function ServicePage({ params }) {
           <div className="wrap split">
             <div>
               <Heading level={2} at="service.whatWeNeedFromYou">
-                {t.whatWeNeedFromYou}
+                {said("needs", "whatWeNeedFromYou")}
               </Heading>
               <ul className="rows">
                 {service.needs.map((need) => (
@@ -127,7 +150,7 @@ export default async function ServicePage({ params }) {
             </div>
             <div>
               <Heading level={2} at="service.whenItStartsWorking">
-                {t.whenItStartsWorking}
+                {said("when", "whenItStartsWorking")}
               </Heading>
               <p className="lead" style={{ color: "var(--ink)" }}>
                 {service.when}
@@ -140,7 +163,7 @@ export default async function ServicePage({ params }) {
         <section key="fit" className="band">
           <div className="wrap">
             <Heading level={2} at="service.isItRightForYou">
-              {t.isItRightForYou}
+              {said("fit", "isItRightForYou")}
             </Heading>
             <div className="yesno">
               <div className="y">
@@ -195,7 +218,7 @@ export default async function ServicePage({ params }) {
                       <strong>{item.name}</strong>
                     </Link>
                     <br />
-                    {item.gain}
+                    {item.why ? <Words>{item.why}</Words> : item.gain}
                   </li>
                 ))}
               </ul>

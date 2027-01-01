@@ -131,6 +131,82 @@
   display: grid;
 }
 
+/* The top of the page: the text next to the picture of the service, or the picture up to the edge. */
+.sv-top {
+  position: relative;
+}
+.sv-top > .wrap {
+  grid-template-columns: 1.04fr 1fr;
+  align-items: center;
+  gap: 30px clamp(32px, 5vw, 76px);
+  display: grid;
+}
+.sv-top.left > .wrap {
+  grid-template-columns: 1fr 1.04fr;
+}
+.sv-top.left .sv-pic {
+  order: -1;
+}
+.sv-top .wrap > * {
+  min-width: 0;
+}
+.sv-top.stage.one :is(h1:not(:where([data-as])), :where([data-as="h1"])) {
+  font-size: clamp(44px, 5.2vw, 74px);
+}
+.sv-pic > .small {
+  text-align: center;
+  margin-top: 16px;
+  font-size: 15px;
+}
+.sv-top:is(.accent, .tint) .small {
+  color: var(--ink);
+}
+.sv-top:is(.accent, .tint) a:not(.btn) {
+  color: var(--ink);
+}
+.sv-top.full {
+  padding-block: 0;
+}
+.sv-top.full > .wrap {
+  min-height: min(620px, 52vw);
+}
+.sv-top.full .wrap > :first-child {
+  padding-block: 48px;
+}
+.sv-top.full .sv-pic {
+  position: absolute;
+  inset: 0 0 0 52%;
+}
+.sv-top.full .sc {
+  background: var(--a);
+  aspect-ratio: auto;
+  height: 100%;
+  /* Room for the note below the picture. */
+  padding-bottom: 40px;
+}
+.sv-top.full .sc-in {
+  font-size: min(92cqw / 56, 88cqh / 48);
+}
+.sv-top.full .sv-pic > .small {
+  background: #fff;
+  color: var(--ink);
+  border-radius: 6px;
+  margin: 0;
+  padding: 3px 10px;
+  position: absolute;
+  bottom: 12px;
+  right: 14px;
+}
+
+.sv-top .explore.pale {
+  background: none;
+  color: inherit !important;
+}
+.sv-keep {
+  white-space: nowrap;
+  font-style: normal;
+}
+
 /* The parts that every service page has, in other looks. */
 .sv-steps.list .wrap {
   grid-template-columns: 1fr 1.5fr;
@@ -3837,6 +3913,31 @@
 }
 
 @media (max-width: 960px) {
+  .sv-top > .wrap,
+  .sv-top.left > .wrap {
+    grid-template-columns: 1fr;
+  }
+  .sv-top.left .sv-pic {
+    order: 0;
+  }
+  .sv-pic {
+    width: 100%;
+    max-width: 620px;
+    margin-inline: auto;
+  }
+  .sv-top.full > .wrap {
+    min-height: 0;
+    padding-inline: 0;
+  }
+  .sv-top.full .wrap > :first-child {
+    padding: 40px 24px 0;
+  }
+  .sv-top.full .sv-pic {
+    max-width: none;
+    height: clamp(330px, 84vw, 560px);
+    position: relative;
+    inset: auto;
+  }
   .sv-show,
   .sv-days,
   .sv-rank,

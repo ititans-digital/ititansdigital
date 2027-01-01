@@ -48,7 +48,14 @@ const places = {
   "AI Concierge page": ["components/service/Concierge.jsx", "components/service/PickTasks.jsx"],
   "Call tracking page": ["components/service/Tracking.jsx"],
   "Monthly report page": ["components/service/Report.jsx"],
-  "All service pages": ["components/service/Band.jsx"],
+  "All service pages": ["components/service/Band.jsx", "components/service/pages.js"],
+  "Pictures of the services": [
+    "components/service/scenes/Scene.jsx",
+    "components/service/scenes/found.jsx",
+    "components/service/scenes/chosen.jsx",
+    "components/service/scenes/booked.jsx",
+    "components/service/scenes/tracking.jsx",
+  ],
 };
 const used = Object.values(places).flat();
 const others = [...readdirSync("components").map((name) => `components/${name}`), "app/go/layout.jsx"].filter(
@@ -64,7 +71,7 @@ const isText = (text) =>
   /[A-Za-z]{2}/.test(text) &&
   /^[^a-z]*[A-Z]|[a-z,.’?!:]\s|\s[a-z]|^\{\d\}/.test(text) &&
   !/^(M-?\d|\(prefers|autoplay;|BEGIN:|IT-|[A-Z_]{3,}$|https?:|\/|#|var\(|clamp\(|[A-Z][a-z]+(, |,)[A-Z][a-z]+,)/.test(text) &&
-  !/^[a-z]+[A-Z]\w*$|^[\w-]+\/[\w-]+$|^\d+(px|%)/.test(text) &&
+  !/^[a-z]+[A-Z]\w*$|^[\w-]+\/[\w-]+$|^\d+(px|%)|^\{\d\}(px|em|%)$/.test(text) &&
   !/^([\d.]+(px|em|%)?\s)+|\bsolid #|\b(use client|sans-serif)\b/.test(text);
 
 const jsxText = (value) => {

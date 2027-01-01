@@ -8,8 +8,11 @@ import { Platforms } from "@/components/Platforms";
 import { Value } from "@/components/Value";
 import { Arrange } from "@/components/Arrange";
 import { PageSchema } from "@/components/PageSchema";
+import { sceneOf } from "@/components/service/scenes";
 import { pageMeta } from "@/lib/metadata";
 import { servicesIn } from "@/lib/services";
+import "./scenes.css";
+
 export const generateMetadata = () => pageMeta("/services");
 const Summary = async ({ service }) => {
   const t = await getCopy("services");
@@ -36,6 +39,18 @@ const Summary = async ({ service }) => {
   );
 };
 
+/** The same picture as on top of the page of the service. A service from the dashboard shows its phone. */
+const Picture = ({ service }) => {
+  const Scene = sceneOf(service.id);
+  return Scene ? (
+    <div className="sc-space">
+      <Scene />
+    </div>
+  ) : (
+    <Phone id={service.phone} />
+  );
+};
+
 /** One stage: its main service large, the others as tiles. */
 async function ServiceGroup({ group }) {
   const { services } = await getContent();
@@ -52,13 +67,13 @@ async function ServiceGroup({ group }) {
         </header>
         <div id={main.id} className="star1">
           <Summary service={main} />
-          <Phone id={main.phone} />
+          <Picture service={main} />
         </div>
         <div className={`tiles n${others.length}`}>
           {others.map((service) => (
             <div key={service.id} id={service.id} className="tile">
               <div className="peek">
-                <Phone id={service.phone} />
+                <Picture service={service} />
               </div>
               <Summary service={service} />
             </div>
