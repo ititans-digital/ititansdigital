@@ -2,8 +2,9 @@
 
 import { useRef, useState, useTransition } from "react";
 import { pictureList, uploadPicture } from "@/app/admin/actions";
+import { copiedPicture, picturesIn, uploadPasted } from "@/components/admin/pasted";
 
-/** Address of a picture, with a small preview, an upload button and the pictures uploaded before. */
+/** Address of a picture, with a small preview, buttons to upload or paste one, and the pictures uploaded before. */
 export function PictureInput({ value, onChange, ...props }) {
   const fileRef = useRef(null);
   const [list, setList] = useState(null);
@@ -21,14 +22,35 @@ export function PictureInput({ value, onChange, ...props }) {
       fileRef.current.value = "";
     });
   };
+  const paste = (find) =>
+    begin(async () => {
+      const { file, problem: missing } = await find();
+      const reply = file ? await uploadPasted(file) : { problem: missing };
+      setProblem(reply.problem ?? "");
+      if (reply.address) onChange(reply.address);
+    });
   return (
     <div className="picture-input">
       {value && <img src={value} alt="" />}
       <div>
-        <input type="text" {...props} value={value} onChange={(event) => onChange(event.target.value)} />
+        <input
+          type="text"
+          {...props}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          onPaste={(event) => {
+            const [file] = picturesIn(event.clipboardData);
+            if (!file) return;
+            event.preventDefault();
+            paste(async () => ({ file }));
+          }}
+        />
         <p className="row">
           <button type="button" disabled={busy} onClick={() => fileRef.current.click()}>
             {busy ? "Uploading…" : "Upload a picture"}
+          </button>
+          <button type="button" disabled={busy} onClick={() => paste(copiedPicture)}>
+            Paste a picture
           </button>
           <button
             type="button"

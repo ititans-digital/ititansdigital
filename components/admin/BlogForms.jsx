@@ -86,6 +86,10 @@ export function PostEditor({ post, topics, siteUrl, state, justSaved }) {
             )}
             <div className="field">
               <span className="label">Text</span>
+              <p className="hint">
+                To add a picture, copy it, click in the text and press Ctrl+V. Click a picture to say what it
+                shows.
+              </p>
               <RichText start={post.html} onChange={put("html")} label="Text of the post" />
             </div>
           </section>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { picturesIn, uploadPasted } from "@/components/admin/pasted";
 import { PictureInput } from "@/components/admin/PictureInput";
 
 const kinds = [
@@ -33,6 +34,9 @@ function plainPaste(html) {
   return page.body.innerHTML.trim();
 }
 
+const hasWords = (html) =>
+  !!html && !!new DOMParser().parseFromString(html, "text/html").body.textContent.trim();
+
 /** The text of a blog post, edited the way it looks. The server cleans the HTML again before it is saved. */
 export function RichText({ start, onChange, label }) {
   const boxRef = useRef(null);
@@ -44,6 +48,9 @@ export function RichText({ start, onChange, label }) {
   const [picture, setPicture] = useState({ src: "", alt: "" });
   const [asCode, setAsCode] = useState(null);
   const [problem, setProblem] = useState("");
+  const [adding, setAdding] = useState(0);
+  const shownRef = useRef(null);
+  const [shownText, setShownText] = useState("");
   const changed = () => onChange(boxRef.current.innerHTML);
 
   /** Remembers where the cursor is, because the fields under the buttons take it away. */
@@ -113,6 +120,38 @@ export function RichText({ start, onChange, label }) {
     setPicture({ src: "", alt: "" });
     setAsking("");
   };
+  /** Asks what a picture in the text shows, right after pasting it or when it is clicked. */
+  const askAbout = (image) => {
+    shownRef.current = image;
+    setShownText(image.getAttribute("alt") ?? "");
+    setAsking("about");
+  };
+  /** Uploads pasted pictures and puts them where the cursor was, also when the writer went on typing. */
+  const pastePictures = async (files) => {
+    look();
+    let place = placeRef.current;
+    setProblem("");
+    setAdding(files.length);
+    const problems = [];
+    for (const file of files) {
+      const { address: src, problem: wrong } = await uploadPasted(file);
+      if (!boxRef.current) return;
+      if (wrong) problems.push(wrong);
+      else {
+        if (place && boxRef.current.contains(place.startContainer)) placeRef.current = place;
+        run("insertHTML", `<figure><img src="${escaped(src)}" alt=""></figure><p><br></p>`);
+        const image = [...boxRef.current.querySelectorAll("img")].find(
+          (item) => item.getAttribute("src") === src,
+        );
+        if (image) askAbout(image);
+        // The next picture goes after this one.
+        place = placeRef.current;
+      }
+      setAdding((count) => count - 1);
+    }
+    setAdding(0);
+    setProblem([...new Set(problems)].join(" "));
+  };
   const showCode = () => {
     if (asCode === null) return setAsCode(boxRef.current.innerHTML);
     boxRef.current.innerHTML = asCode;
@@ -127,80 +166,105 @@ export function RichText({ start, onChange, label }) {
   };
   return (
     <div className="rich">
-      <div className="rich-tools" role="toolbar" aria-label="Text tools">
-        {asCode === null && (
-          <>
-            <select
-              aria-label="Kind of text"
-              value={kind}
-              onChange={(event) => run("formatBlock", `<${event.target.value}>`)}
-            >
-              {kinds.map(([id, name]) => (
-                <option key={id} value={id}>
-                  {name}
-                </option>
-              ))}
-            </select>
-            {tool("Bold", "bold", undefined, <b>B</b>)}
-            {tool("Italic", "italic", undefined, <i>I</i>)}
-            {tool("List with dots", "insertUnorderedList", undefined, "• List")}
-            {tool("List with numbers", "insertOrderedList", undefined, "1. List")}
-            <button type="button" aria-expanded={asking === "link"} onClick={() => toggle("link")}>
-              Link
+      <div className="rich-top">
+        <div className="rich-tools" role="toolbar" aria-label="Text tools">
+          {asCode === null && (
+            <>
+              <select
+                aria-label="Kind of text"
+                value={kind}
+                onChange={(event) => run("formatBlock", `<${event.target.value}>`)}
+              >
+                {kinds.map(([id, name]) => (
+                  <option key={id} value={id}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+              {tool("Bold", "bold", undefined, <b>B</b>)}
+              {tool("Italic", "italic", undefined, <i>I</i>)}
+              {tool("List with dots", "insertUnorderedList", undefined, "• List")}
+              {tool("List with numbers", "insertOrderedList", undefined, "1. List")}
+              <button type="button" aria-expanded={asking === "link"} onClick={() => toggle("link")}>
+                Link
+              </button>
+              {tool("Remove the link", "unlink", undefined, "Unlink")}
+              <button type="button" aria-expanded={asking === "picture"} onClick={() => toggle("picture")}>
+                Picture
+              </button>
+              {tool("Clear the looks", "removeFormat", undefined, "Clear")}
+              {tool("Undo", "undo")}
+              {tool("Redo", "redo")}
+            </>
+          )}
+          <button type="button" aria-pressed={asCode !== null} disabled={adding > 0} onClick={showCode}>
+            {asCode === null ? "HTML" : "Back to the text"}
+          </button>
+        </div>
+        {asking === "link" && (
+          <div className="rich-ask" onKeyDown={enter(addLink)}>
+            <div className="field">
+              <label htmlFor="rich-link">Where the link goes</label>
+              <p className="hint">Select the words first. Use /plans for a page of this website.</p>
+              <input id="rich-link" value={address} onChange={(event) => setAddress(event.target.value)} />
+            </div>
+            <button type="button" onClick={addLink}>
+              Add the link
             </button>
-            {tool("Remove the link", "unlink", undefined, "Unlink")}
-            <button type="button" aria-expanded={asking === "picture"} onClick={() => toggle("picture")}>
-              Picture
-            </button>
-            {tool("Clear the looks", "removeFormat", undefined, "Clear")}
-            {tool("Undo", "undo")}
-            {tool("Redo", "redo")}
-          </>
+          </div>
         )}
-        <button type="button" aria-pressed={asCode !== null} onClick={showCode}>
-          {asCode === null ? "HTML" : "Back to the text"}
-        </button>
-      </div>
-      {asking === "link" && (
-        <div className="rich-ask" onKeyDown={enter(addLink)}>
-          <div className="field">
-            <label htmlFor="rich-link">Where the link goes</label>
-            <p className="hint">Select the words first. Use /plans for a page of this website.</p>
-            <input id="rich-link" value={address} onChange={(event) => setAddress(event.target.value)} />
+        {asking === "picture" && (
+          <div className="rich-ask" onKeyDown={enter(addPicture)}>
+            <div className="field">
+              <label htmlFor="rich-picture">Picture</label>
+              <PictureInput
+                id="rich-picture"
+                value={picture.src}
+                onChange={(src) => setPicture((prev) => ({ ...prev, src }))}
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="rich-alt">What it shows</label>
+              <input
+                id="rich-alt"
+                value={picture.alt}
+                onChange={(event) => setPicture((prev) => ({ ...prev, alt: event.target.value }))}
+              />
+            </div>
+            <button type="button" onClick={addPicture}>
+              Put it in the text
+            </button>
           </div>
-          <button type="button" onClick={addLink}>
-            Add the link
-          </button>
-        </div>
-      )}
-      {asking === "picture" && (
-        <div className="rich-ask" onKeyDown={enter(addPicture)}>
-          <div className="field">
-            <label htmlFor="rich-picture">Picture</label>
-            <PictureInput
-              id="rich-picture"
-              value={picture.src}
-              onChange={(src) => setPicture((prev) => ({ ...prev, src }))}
-            />
+        )}
+        {asking === "about" && (
+          <div className="rich-ask" onKeyDown={enter(() => setAsking(""))}>
+            <div className="field">
+              <label htmlFor="rich-about">What the picture shows</label>
+              <p className="hint">For people who can’t see it, and for Google. Click a picture to change this.</p>
+              <input
+                id="rich-about"
+                value={shownText}
+                onChange={(event) => {
+                  setShownText(event.target.value);
+                  shownRef.current.setAttribute("alt", event.target.value);
+                  changed();
+                }}
+              />
+            </div>
+            <button type="button" onClick={() => setAsking("")}>
+              Done
+            </button>
           </div>
-          <div className="field">
-            <label htmlFor="rich-alt">What it shows</label>
-            <input
-              id="rich-alt"
-              value={picture.alt}
-              onChange={(event) => setPicture((prev) => ({ ...prev, alt: event.target.value }))}
-            />
-          </div>
-          <button type="button" onClick={addPicture}>
-            Put it in the text
-          </button>
-        </div>
-      )}
-      {problem && (
-        <p className="problem" role="alert">
-          {problem}
+        )}
+        <p className="rich-note" role="status">
+          {adding > 0 && "Adding your picture…"}
         </p>
-      )}
+        {problem && (
+          <p className="problem" role="alert">
+            {problem}
+          </p>
+        )}
+      </div>
       <div
         ref={boxRef}
         className="rich-text"
@@ -216,11 +280,20 @@ export function RichText({ start, onChange, label }) {
         onKeyUp={look}
         onMouseUp={look}
         onBlur={look}
+        onClick={(event) => event.target.tagName === "IMG" && askAbout(event.target)}
         onPaste={(event) => {
           const html = event.clipboardData.getData("text/html");
+          const clean = html && plainPaste(html);
+          const files = picturesIn(event.clipboardData);
+          // Word and Excel also send a picture of copied text. Then the text is what was meant.
+          if (files.length && !hasWords(clean)) {
+            event.preventDefault();
+            pastePictures(files);
+            return;
+          }
           if (!html) return;
           event.preventDefault();
-          document.execCommand("insertHTML", false, plainPaste(html));
+          document.execCommand("insertHTML", false, clean);
           changed();
         }}
       />
