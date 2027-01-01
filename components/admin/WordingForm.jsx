@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { saveSection } from "@/app/admin/actions";
 import { Problems, SaveBar, useLeaveWarning } from "@/components/admin/SaveBar";
 
+/** All words, or only those of one form when `list` has one place. */
 export function WordingForm({ list, saved: start, version: startVersion, find }) {
   const router = useRouter();
   const [saved, setSaved] = useState(() => Object.fromEntries(start));
@@ -15,8 +16,11 @@ export function WordingForm({ list, saved: start, version: startVersion, find })
   const [problems, setProblems] = useState([]);
   const [done, setDone] = useState("");
   const [busy, begin] = useTransition();
+  const isOne = list.length === 1;
   const isChanged = (from) => (words[from] ?? from) !== from;
   const changed = Object.keys(words).filter(isChanged);
+  const isHere = (from) => !isOne || list[0][1].includes(from);
+  const count = changed.filter(isHere).length;
   const dirty =
     JSON.stringify(changed.map((from) => [from, words[from]])) !== JSON.stringify(Object.entries(saved));
   useLeaveWarning(dirty);
@@ -52,22 +56,24 @@ export function WordingForm({ list, saved: start, version: startVersion, find })
           placeholder="Find a word, label or button"
           aria-label="Find a word, label or button"
         />
-        <select
-          aria-label="Place"
-          value={place}
-          disabled={!!wanted}
-          onChange={(event) => setPlace(event.target.value)}
-        >
-          {list.map(([name, texts]) => (
-            <option key={name} value={name}>
-              {name} ({texts.length})
-            </option>
-          ))}
-        </select>
+        {!isOne && (
+          <select
+            aria-label="Place"
+            value={place}
+            disabled={!!wanted}
+            onChange={(event) => setPlace(event.target.value)}
+          >
+            {list.map(([name, texts]) => (
+              <option key={name} value={name}>
+                {name} ({texts.length})
+              </option>
+            ))}
+          </select>
+        )}
       </div>
       {shown.map(([name, texts]) => (
         <section key={name} className="panel">
-          <h2>{name}</h2>
+          {!isOne && <h2>{name}</h2>}
           <p className="word-heads" aria-hidden="true">
             <span>Original</span>
             <span>On the website</span>
@@ -94,12 +100,15 @@ export function WordingForm({ list, saved: start, version: startVersion, find })
       ))}
       {!shown.length && (
         <p className="panel">
-          Nothing matches “{query}”. The text of the pages themselves is under All pages.
+          Nothing matches “{query}”.{!isOne && " The text of the pages themselves is under All pages."}
         </p>
       )}
-      <SaveBar busy={busy} dirty={dirty} done={done || `${changed.length} changed`}>
-        {changed.length > 0 && (
-          <button type="button" onClick={() => setWords({})}>
+      <SaveBar busy={busy} dirty={dirty} done={done || `${count} changed`}>
+        {count > 0 && (
+          <button
+            type="button"
+            onClick={() => setWords(Object.fromEntries(Object.entries(words).filter(([from]) => !isHere(from))))}
+          >
             Use all the original words
           </button>
         )}

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Calendar } from "@/components/Calendar";
 import { Choices, Field, Progress, Slider, TextConsent, Trap } from "@/components/Fields";
+import { FormFields, hasField, nobody, useForm } from "@/components/FormFields";
 import { TradePicker } from "@/components/TradePicker";
 import { sendLead } from "@/lib/api";
 import { activeOffer, currentFee, findTrade, longDate, midSentence, money } from "@/lib/pricing";
@@ -40,14 +41,8 @@ export function Qualify({ settings }) {
   const [answers, setAnswers] = useState({ budget: 1500 });
   const [prefilled, setPrefilled] = useState([]);
   const [at, setAt] = useState(0);
-  const [person, setPerson] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    company: "",
-    textConsent: false,
-    website: "",
-  });
+  const form = useForm("qualify");
+  const [person, setPerson] = useState(nobody);
   const [outcome, setOutcome] = useState(null);
   const [token, setToken] = useState();
   const [alreadyBooked, setAlreadyBooked] = useState(false);
@@ -451,45 +446,20 @@ export function Qualify({ settings }) {
             }}
           >
             <h2 ref={headingRef} tabIndex={-1} style={{ outline: "none" }}>
-              Where should we send your plan?
+              {form.heading}
             </h2>
-            <Field label="Your name">
-              <input
-                required
-                autoComplete="name"
-                value={person.name}
-                onChange={(event) => setPerson({ ...person, name: event.target.value })}
-              />
-            </Field>
-            <Field label="Company" note="(optional)">
-              <input
-                autoComplete="organization"
-                value={person.company}
-                onChange={(event) => setPerson({ ...person, company: event.target.value })}
-              />
-            </Field>
-            <Field label="Email">
-              <input
-                required
-                type="email"
-                autoComplete="email"
-                value={person.email}
-                onChange={(event) => setPerson({ ...person, email: event.target.value })}
-              />
-            </Field>
-            <Field label="Phone">
-              <input
-                required
-                type="tel"
-                autoComplete="tel"
-                value={person.phone}
-                onChange={(event) => setPerson({ ...person, phone: event.target.value })}
-              />
-            </Field>
-            <TextConsent
-              on={person.textConsent}
-              set={(value) => setPerson({ ...person, textConsent: value })}
+            {form.intro && <p className="help">{form.intro}</p>}
+            <FormFields
+              form={form}
+              person={person}
+              set={(changes) => setPerson({ ...person, ...changes })}
             />
+            {hasField(form, "phone") && (
+              <TextConsent
+                on={person.textConsent}
+                set={(value) => setPerson({ ...person, textConsent: value })}
+              />
+            )}
             <Trap set={(value) => setPerson({ ...person, website: value })} />
             <p className="small" style={{ marginTop: 14 }}>
               {"A person may call you about your plan. See our "}
@@ -500,7 +470,7 @@ export function Qualify({ settings }) {
                 {error}
               </p>
             )}
-            <NavRow at={at} set={setAt} text={busy ? "One moment…" : "Show my plan"} busy={busy} />
+            <NavRow at={at} set={setAt} text={busy ? "One moment…" : form.button} busy={busy} />
           </form>
         )}
         {prefilled.length > 0 && (

@@ -33,10 +33,15 @@ const files = {
         source.utm_source ?? source.referrer,
         source.utm_campaign,
         lead.notes.map((note) => note.text).join(" | "),
+        // Fields added under Forms
+        lead.events
+          .flatMap((event) => event.extra ?? [])
+          .map(([label, value]) => `${label}: ${value}`)
+          .join(" | "),
       ];
     });
     const names =
-      "Created,Status,Name,Email,Phone,Texts allowed,Company,Business,ZIP,Orders,Call,Source,Campaign,Notes";
+      "Created,Status,Name,Email,Phone,Texts allowed,Company,Business,ZIP,Orders,Call,Source,Campaign,Notes,Other answers";
     return ["\ufeff" + names, ...rows.map((row) => row.map(cell).join(","))].join("\r\n");
   },
   "seo.csv": async () => {

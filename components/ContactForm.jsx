@@ -2,17 +2,19 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Field, Trap } from "@/components/Fields";
+import { Trap } from "@/components/Fields";
+import { FormFields, nobody, useForm } from "@/components/FormFields";
 import { sendLead } from "@/lib/api";
 import { readVisitor } from "@/lib/visitor";
 
 export function ContactForm() {
-  const [form, setForm] = useState({ name: "", email: "", phone: "", message: "", website: "" });
+  const form = useForm("contact");
+  const [person, setPerson] = useState(nobody);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
   useEffect(() => {
     const saved = readVisitor();
-    setForm((prev) => ({
+    setPerson((prev) => ({
       ...prev,
       name: saved.name ?? "",
       email: saved.email ?? "",
@@ -21,7 +23,7 @@ export function ContactForm() {
   }, []);
   return status === "sent" ? (
     <p role="status" style={{ fontSize: 20 }}>
-      <strong>Thanks. We have your message and will reply in business hours.</strong>
+      <strong>{form.thanks}</strong>
     </p>
   ) : (
     <form
@@ -29,44 +31,14 @@ export function ContactForm() {
         event.preventDefault();
         setStatus("busy");
         setError("");
-        const reply = await sendLead({ type: "contact", ...form });
+        const reply = await sendLead({ type: "contact", ...person });
         reply.ok ? setStatus("sent") : (setStatus(""), setError(reply.error ?? ""));
       }}
     >
-      <Field label="Your name">
-        <input
-          required
-          autoComplete="name"
-          value={form.name}
-          onChange={(event) => setForm({ ...form, name: event.target.value })}
-        />
-      </Field>
-      <Field label="Email">
-        <input
-          required
-          type="email"
-          autoComplete="email"
-          value={form.email}
-          onChange={(event) => setForm({ ...form, email: event.target.value })}
-        />
-      </Field>
-      <Field label="Phone" note="(optional)">
-        <input
-          type="tel"
-          autoComplete="tel"
-          value={form.phone}
-          onChange={(event) => setForm({ ...form, phone: event.target.value })}
-        />
-      </Field>
-      <Field label="How can we help?">
-        <textarea
-          required
-          rows={4}
-          value={form.message}
-          onChange={(event) => setForm({ ...form, message: event.target.value })}
-        />
-      </Field>
-      <Trap set={(value) => setForm({ ...form, website: value })} />
+      {form.heading && <h3>{form.heading}</h3>}
+      {form.intro && <p style={{ marginTop: 6 }}>{form.intro}</p>}
+      <FormFields form={form} person={person} set={(changes) => setPerson({ ...person, ...changes })} />
+      <Trap set={(value) => setPerson({ ...person, website: value })} />
       {error && (
         <p className="error" role="alert">
           {error}
@@ -74,7 +46,7 @@ export function ContactForm() {
       )}
       <p style={{ marginTop: 20 }}>
         <button className="btn solid" disabled={status === "busy"}>
-          {status === "busy" ? "Sending…" : "Send message"}
+          {status === "busy" ? "Sending…" : form.button}
         </button>
       </p>
     </form>

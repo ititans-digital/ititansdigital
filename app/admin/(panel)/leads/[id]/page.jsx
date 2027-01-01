@@ -12,14 +12,18 @@ import { readPayments } from "@/lib/payments";
 import { answerNames, showCall, showEvent, showPayment, showTime, statuses } from "@/lib/show";
 import { labelOf } from "@/lib/words-admin";
 
-const Details = ({ title, values }) =>
-  Object.keys(values ?? {}).length > 0 && (
+/** `extra` are answers to fields added under Forms. They come with their names. */
+const Details = ({ title, values, extra = [] }) =>
+  Object.keys(values ?? {}).length + extra.length > 0 && (
     <details>
       <summary>{title}</summary>
       <dl className="facts">
-        {Object.entries(values).map(([key, value]) => (
-          <div key={key}>
-            <dt>{answerNames[key] ?? labelOf(key)}</dt>
+        {[
+          ...Object.entries(values ?? {}).map(([key, value]) => [answerNames[key] ?? labelOf(key), value]),
+          ...extra,
+        ].map(([label, value], index) => (
+          <div key={index}>
+            <dt>{label}</dt>
             <dd>{String(value)}</dd>
           </div>
         ))}
@@ -88,7 +92,7 @@ export default async function LeadPage({ params }) {
                   {event.phone && event.phone !== lead.phone && (
                     <p className="hint">Gave the phone number {event.phone}.</p>
                   )}
-                  <Details title="Answers" values={event.answers} />
+                  <Details title="Answers" values={event.answers} extra={event.extra} />
                   {event.agreement && (
                     <details>
                       <summary>Agreement they accepted</summary>

@@ -4,11 +4,13 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Calendar } from "@/components/Calendar";
-import { Field, Trap } from "@/components/Fields";
+import { Trap } from "@/components/Fields";
+import { FormFields, nobody, useForm } from "@/components/FormFields";
 import { Answer, JobsAsk } from "@/components/PromiseAnswer";
 import { TradeSelect } from "@/components/TradePicker";
 import { placeOrder } from "@/lib/api";
 import { useSiteData } from "@/components/SiteData";
+import { formProblem } from "@/lib/form-check";
 import {
   agreementText,
   findTrade,
@@ -57,7 +59,8 @@ export function Buy({ settings, start, live }) {
   const [step, setStep] = useState(0);
   const [want, setWant] = useState({ trade: null, jobs: 6 });
   const [ticks, setTicks] = useState({});
-  const [person, setPerson] = useState({ zip: "", name: "", company: "", email: "", phone: "", website: "" });
+  const form = useForm("order");
+  const [person, setPerson] = useState(nobody);
   const [agreed, setAgreed] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -128,7 +131,6 @@ export function Buy({ settings, start, live }) {
     setAgreed(false);
     setTicks((prev) => ({ ...prev, spend: false }));
   };
-  const edit = (value) => (event) => setPerson({ ...person, [value]: event.target.value });
   const submit = (event) => {
     event.preventDefault();
     if (step === 0 && !trade) return setError("Choose your kind of business first.");
@@ -142,20 +144,10 @@ export function Buy({ settings, start, live }) {
         : setError(
             "Tick all four to buy online. If one isn’t true yet, book a call and we’ll help you get ready.",
           );
-    const [problem, field] = person.company.trim()
-      ? person.name.trim()
-        ? /^\S+@\S+\.\S+$/.test(person.email)
-          ? person.phone.replace(/\D/g, "").replace(/^1/, "").length !== 10
-            ? ["Enter a 10-digit phone number.", "tel"]
-            : /^\d{5}$/.test(person.zip)
-              ? [""]
-              : ["Enter a 5-digit ZIP code.", "postal-code"]
-          : ["Check your email address.", "email"]
-        : ["Add your name.", "name"]
-      : ["Add your business name.", "organization"];
+    const problem = formProblem(form.fields, person);
     if (problem) {
-      event.target.querySelector(`[autocomplete="${field}"]`)?.focus();
-      return setError(problem);
+      event.target.querySelector(`[name="${problem[1]}"]`)?.focus();
+      return setError(problem[0]);
     }
     const saved = readVisitor();
     saveVisitor({
@@ -435,32 +427,18 @@ export function Buy({ settings, start, live }) {
             <form onSubmit={submit} noValidate>
               {brief}
               <h1 ref={headingRef} tabIndex={-1} style={{ outline: "none" }}>
-                Tell us about your business
+                {form.heading}
               </h1>
-              <p className="small" style={{ marginTop: 6 }}>
-                No account to create. We need all of these.
-              </p>
-              <Field label="Business name">
-                <input autoComplete="organization" value={person.company} onChange={edit("company")} />
-              </Field>
-              <Field label="Your name">
-                <input autoComplete="name" value={person.name} onChange={edit("name")} />
-              </Field>
-              <Field label="Email">
-                <input type="email" autoComplete="email" value={person.email} onChange={edit("email")} />
-              </Field>
-              <Field label="Phone">
-                <input type="tel" autoComplete="tel" value={person.phone} onChange={edit("phone")} />
-              </Field>
-              <Field label="Business ZIP code">
-                <input
-                  inputMode="numeric"
-                  autoComplete="postal-code"
-                  maxLength={5}
-                  value={person.zip}
-                  onChange={(event) => setPerson({ ...person, zip: event.target.value.replace(/\D/g, "") })}
-                />
-              </Field>
+              {form.intro && (
+                <p className="small" style={{ marginTop: 6 }}>
+                  {form.intro}
+                </p>
+              )}
+              <FormFields
+                form={form}
+                person={person}
+                set={(changes) => setPerson({ ...person, ...changes })}
+              />
               <Trap set={(value) => setPerson({ ...person, website: value })} />
               {error && (
                 <p className="error" role="alert">
@@ -471,7 +449,7 @@ export function Buy({ settings, start, live }) {
                 <button type="button" className="text-btn" onClick={() => go(0)}>
                   Back
                 </button>
-                <button className="btn solid">Continue</button>
+                <button className="btn solid">{form.button}</button>
               </div>
             </form>
           )}

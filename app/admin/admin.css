@@ -325,6 +325,9 @@ body:has(.adm) { margin: 0; background: #f5f4f8; }
 .adm .card-body { padding: 8px 16px 20px 44px; }
 .adm .line, .adm .pair { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
 .adm .line > :first-child { flex: 1; min-width: 0; }
+.adm .line > button { flex: none; }
+.adm .panel > .field + fieldset { margin-top: 0; }
+.adm .emails-cell { min-width: 200px; overflow-wrap: anywhere; }
 .adm .pair > .field { flex: 1; margin: 0; }
 .adm .pair { align-items: flex-end; }
 .adm .pair .list-tools { padding-bottom: 4px; }
@@ -413,6 +416,8 @@ body:has(.adm) { margin: 0; background: #f5f4f8; }
 
 /* Payments: one choice of three */
 .adm .choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.adm .choices.pair-of { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0 0 20px; }
+.adm .choice small { display: block; margin-top: 4px; }
 .adm .choices legend { font-size: 14px; line-height: 20px; margin-bottom: 8px; }
 .adm .choice { position: relative; border: 1px solid #c9c6cf; border-radius: 8px; padding: 12px; }
 .adm .choice:has(:checked) { border-color: var(--purple); background: var(--tint); }
@@ -505,7 +510,7 @@ body:has(.adm) { margin: 0; background: #f5f4f8; }
   .adm .panel { padding: 16px; }
   .adm .empty { padding: 32px 16px; }
   .adm .card-body { padding-left: 16px; }
-  .adm .bulk, .adm .choices, .adm .word-row, .adm .video-item { grid-template-columns: minmax(0, 1fr); }
+  .adm .bulk, .adm .choices, .adm .choices.pair-of, .adm .word-row, .adm .video-item { grid-template-columns: minmax(0, 1fr); }
   .adm .word-heads { display: none; }
   .adm .pair { flex-wrap: wrap; }
   .adm .picture-input { flex-wrap: wrap; }

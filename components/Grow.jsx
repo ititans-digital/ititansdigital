@@ -4,9 +4,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Calendar } from "@/components/Calendar";
 import { Choices, Field, Progress, Slider, TextConsent, Trap } from "@/components/Fields";
+import { FormFields, hasField, nobody, useForm } from "@/components/FormFields";
 import { TradePicker } from "@/components/TradePicker";
 import { sendLead } from "@/lib/api";
 import { useSiteData } from "@/components/SiteData";
+import { formProblem } from "@/lib/form-check";
 import { findTrade, hasPromise, money, valueEstimate } from "@/lib/pricing";
 import { readVisitor, saveVisitor, track } from "@/lib/visitor";
 import { groupWords } from "@/lib/words";
@@ -25,7 +27,8 @@ export function Grow({ settings }) {
   const [team, setTeam] = useState("");
   const [jobs, setJobs] = useState(6);
   const [jobValue, setJobValue] = useState("");
-  const [person, setPerson] = useState({ name: "", email: "", phone: "", textConsent: false, website: "" });
+  const form = useForm("grow");
+  const [person, setPerson] = useState(nobody);
   const [token, setToken] = useState();
   const [alreadyBooked, setAlreadyBooked] = useState(false);
   const [error, setError] = useState("");
@@ -284,15 +287,17 @@ export function Grow({ settings }) {
           <form
             onSubmit={async (event) => {
               event.preventDefault();
-              if (!person.name.trim()) return setError("Add your name.");
-              if (person.phone.replace(/\D/g, "").replace(/^1/, "").length !== 10)
-                return setError("Enter a 10-digit phone number.");
-              if (!/^\S+@\S+\.\S+$/.test(person.email)) return setError("Check your email address.");
+              const problem = formProblem(form.fields, person);
+              if (problem) {
+                event.target.querySelector(`[name="${problem[1]}"]`)?.focus();
+                return setError(problem[0]);
+              }
               setBusy(true);
               setError("");
               const reply = await sendLead({
                 type: "tool",
                 tool: "value",
+                form: "grow",
                 ...person,
                 answers: {
                   trade,
@@ -317,35 +322,19 @@ export function Grow({ settings }) {
             }}
             noValidate
           >
-            <Heading>Where should we send your plan?</Heading>
-            <p className="help">You’ll see the package that fits you on the next screen.</p>
-            <Field label="Your name">
-              <input
-                autoComplete="name"
-                value={person.name}
-                onChange={(event) => setPerson({ ...person, name: event.target.value })}
-              />
-            </Field>
-            <Field label="Phone">
-              <input
-                type="tel"
-                autoComplete="tel"
-                value={person.phone}
-                onChange={(event) => setPerson({ ...person, phone: event.target.value })}
-              />
-            </Field>
-            <Field label="Email">
-              <input
-                type="email"
-                autoComplete="email"
-                value={person.email}
-                onChange={(event) => setPerson({ ...person, email: event.target.value })}
-              />
-            </Field>
-            <TextConsent
-              on={person.textConsent}
-              set={(value) => setPerson({ ...person, textConsent: value })}
+            <Heading>{form.heading}</Heading>
+            {form.intro && <p className="help">{form.intro}</p>}
+            <FormFields
+              form={form}
+              person={person}
+              set={(changes) => setPerson({ ...person, ...changes })}
             />
+            {hasField(form, "phone") && (
+              <TextConsent
+                on={person.textConsent}
+                set={(value) => setPerson({ ...person, textConsent: value })}
+              />
+            )}
             <Trap set={(value) => setPerson({ ...person, website: value })} />
             <p className="small" style={{ marginTop: 12 }}>
               {"A person may call you about your plan. See our "}
@@ -358,7 +347,7 @@ export function Grow({ settings }) {
             )}
             <p className="mt-s">
               <button className="btn wide" disabled={busy}>
-                {busy ? "One moment…" : "Show my plan"}
+                {busy ? "One moment…" : form.button}
               </button>
             </p>
             {backButton}

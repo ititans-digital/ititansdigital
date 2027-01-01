@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Explore } from "@/components/Explore";
 import { Choices, Field, Progress, Slider, TextConsent, Trap } from "@/components/Fields";
+import { FormFields, nobody, useForm } from "@/components/FormFields";
 import { TradePicker } from "@/components/TradePicker";
 import { checkWebsite, sendLead } from "@/lib/api";
 import { eligibility, findTrade, midSentence, missedCallCost, money } from "@/lib/pricing";
@@ -205,7 +206,10 @@ export function Tool({ tool, settings, trade, adPage }) {
   const [card, setCard] = useState(null);
   const [checkId, setCheckId] = useState("");
   const [token, setToken] = useState();
-  const [person, setPerson] = useState({ name: "", email: "", phone: "", textConsent: false, website: "" });
+  const form = useForm(tool);
+  const [person, setPerson] = useState(nobody);
+  /** A phone number we need is asked with the name. Otherwise it gets its own step after it. */
+  const phone = form.fields.find(({ id }) => id === "phone");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const started = useRef(false);
@@ -428,47 +432,37 @@ export function Tool({ tool, settings, trade, adPage }) {
               const reply = await sendLead({
                 type: "tool",
                 tool,
-                name: person.name,
-                email: person.email,
-                website: person.website,
+                ...person,
+                ...(phone?.required ? {} : { phone: "", textConsent: false }),
                 answers: { ...answers, ...(checkId ? { check: checkId } : {}) },
               });
               setBusy(false);
               if (!reply.ok) return setError(reply.error ?? "");
               setToken(reply.token);
-              saveVisitor({ name: person.name, email: person.email });
+              saveVisitor({
+                name: person.name,
+                email: person.email,
+                ...(phone?.required ? { phone: person.phone } : {}),
+              });
               moved.current = true;
-              setStage(reply.token ? "phone" : "done");
+              setStage(reply.token && phone && !phone.required ? "phone" : "done");
             }}
             style={{ marginTop: 28, borderTop: "1px solid var(--line)", paddingTop: 24 }}
           >
-            <h3>
-              {
-                {
-                  "lsa-check": "Get your checklist by email",
-                  "missed-calls": "Get the fix plan and a call-back script",
-                  scorecard: "Get every problem, in order",
-                  value: "",
-                }[tool]
-              }
-            </h3>
-            <Field label="Your name">
-              <input
-                autoComplete="name"
-                required
-                value={person.name}
-                onChange={(event) => setPerson({ ...person, name: event.target.value })}
+            {form.heading && <h3>{form.heading}</h3>}
+            {form.intro && <p style={{ marginTop: 6 }}>{form.intro}</p>}
+            <FormFields
+              form={form}
+              person={person}
+              set={(changes) => setPerson({ ...person, ...changes })}
+              skip={phone?.required ? undefined : "phone"}
+            />
+            {phone?.required && (
+              <TextConsent
+                on={person.textConsent}
+                set={(input) => setPerson({ ...person, textConsent: input })}
               />
-            </Field>
-            <Field label="Email">
-              <input
-                type="email"
-                autoComplete="email"
-                required
-                value={person.email}
-                onChange={(event) => setPerson({ ...person, email: event.target.value })}
-              />
-            </Field>
+            )}
             <Trap set={(input) => setPerson({ ...person, website: input })} />
             <p className="small" style={{ marginTop: 12 }}>
               {"We’ll also send a few short tips. Stop them any time. See our "}
@@ -481,7 +475,7 @@ export function Tool({ tool, settings, trade, adPage }) {
             )}
             <p style={{ marginTop: 18 }}>
               <button className="btn solid wide" disabled={busy}>
-                {busy ? "Sending…" : "Email it to me"}
+                {busy ? "Sending…" : form.button}
               </button>
             </p>
             <p style={{ textAlign: "center", marginTop: 14 }}>
@@ -498,6 +492,7 @@ export function Tool({ tool, settings, trade, adPage }) {
               setError("");
               const reply = await sendLead({
                 type: "phone",
+                form: tool,
                 token,
                 phone: person.phone,
                 textConsent: person.textConsent,
@@ -513,7 +508,7 @@ export function Tool({ tool, settings, trade, adPage }) {
               {"We’ll send it to "}
               {person.email}.
             </h3>
-            <Field label="Phone" note="(optional)">
+            <Field label={phone.label} note={phone.help ? <>(optional) {phone.help}</> : "(optional)"}>
               <input
                 type="tel"
                 autoComplete="tel"

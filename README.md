@@ -16,6 +16,7 @@ npm start
 | --- | --- |
 | Overview | Shortcuts, visits, leads, calls, payments and SEO score, page views, to-do list, newest leads |
 | Leads, Bookings | Every form, order and call from the website, with notes, status and a spreadsheet download |
+| Forms | Every form, calculator and the Calendly calendar: emails to add or remove, fields, format and words |
 | Payments | Connects the iTitans CRM, which takes the payment; every order with its payment status and payment link |
 | Pages | Text of every page, sections to hide or move, industry and service pages, new pages from blocks, questions, words in forms |
 | Blog | Every post, a page to write one (draft, on the website, or planned for a day), and a copy of all posts from a WordPress website |
@@ -62,6 +63,7 @@ Everything goes through `lib/store.js`: to a MySQL database when one is connecte
 | SEO checks and their points | `lib/seo/checks.js` |
 | Colors and fonts to choose from | `lib/design.js`, `public/fonts` |
 | Sections of each page | `lib/page-sections.js`, with the same ids as keys in the page files |
+| Fields, format and emails of forms | `lib/forms.js`. Checked by `lib/form-check.js`, shown by `components/FormFields.jsx` |
 | Changeable words in forms | `lib/wording`. After changing such text in the code, run `npm run words` |
 | Website styles | `app/globals.css` |
 | Dashboard styles | `app/admin/admin.css` |
@@ -71,7 +73,8 @@ Everything goes through `lib/store.js`: to a MySQL database when one is connecte
 ## Before going live
 
 - Copy the posts from WordPress one last time (Blog, Bring from WordPress) before the domain points here. The old website can’t be read after that.
-- Connect the mailbox in the dashboard under Settings, Email alerts. The team then gets an email for every form.
+- The team gets an email for every form. Without a mailbox, the mail program of the server sends it (`/usr/sbin/sendmail`,
+  or the path in `SENDMAIL_PATH`). A mailbox is more reliable: connect it in the dashboard under Settings, Email alerts.
   Visitors get no emails or texts yet. Add that to `lib/alerts.js`.
 - Paste the iTitans CRM key (`itw_…`) in the dashboard under Payments, or set `ITITANS_API_KEY` on the server.
   Tell iTitans the website's domain: payments only work there, over https. There is no test mode: agree a time with

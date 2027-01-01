@@ -4,7 +4,8 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Explore } from "@/components/Explore";
-import { Field, Slider, Trap } from "@/components/Fields";
+import { Field, Slider, TextConsent, Trap } from "@/components/Fields";
+import { FormFields, hasField, nobody, useForm } from "@/components/FormFields";
 import { TradeSelect } from "@/components/TradePicker";
 import { sendLead } from "@/lib/api";
 import {
@@ -30,7 +31,8 @@ export function Value({ settings, trade, first, hero }) {
   const [jobValue, setJobValue] = useState("");
   const [winRate, setWinRate] = useState("");
   const [step, setStep] = useState("ask");
-  const [person, setPerson] = useState({ name: "", email: "", website: "" });
+  const form = useForm("value");
+  const [person, setPerson] = useState(nobody);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const resultRef = useRef(null);
@@ -53,7 +55,12 @@ export function Value({ settings, trade, first, hero }) {
     if (shared.jobValue && (!trade || shared.trade === trade)) {
       setJobValue(String(shared.jobValue));
     }
-    setPerson((prev) => ({ ...prev, name: saved.name ?? "", email: saved.email ?? "" }));
+    setPerson((prev) => ({
+      ...prev,
+      name: saved.name ?? "",
+      email: saved.email ?? "",
+      phone: saved.phone ?? "",
+    }));
   }, []);
   /** Tells the rest of the page about the goal, so the plans show the same numbers. */
   const share = (changes) => {
@@ -376,35 +383,29 @@ export function Value({ settings, trade, first, hero }) {
             const reply = await sendLead({ type: "tool", tool: "value", ...person, answers });
             setBusy(false);
             if (!reply.ok) return setError(reply.error ?? "");
-            saveVisitor({ name: person.name, email: person.email });
+            saveVisitor({
+              name: person.name,
+              email: person.email,
+              ...(hasField(form, "phone") ? { phone: person.phone } : {}),
+            });
             setStep("full");
             setTimeout(() => resultRef.current?.focus(), 0);
           }}
           style={{ marginTop: 26, borderTop: "1px solid var(--line)", paddingTop: 22 }}
         >
-          <h3>{info.cpl ? "Now see what it costs" : "Get your results by email"}</h3>
+          <h3>{info.cpl ? form.heading : "Get your results by email"}</h3>
           <p style={{ marginTop: 6 }}>
             {info.cpl
-              ? "How many new calls you need, what the ads cost and our fee. We’ll show you here and email you a copy."
+              ? form.intro
               : `We don’t know what a call costs for ${midSentence(info.name)} yet. We’ll send what we do know, and work out the rest with you when we talk.`}
           </p>
-          <Field label="Your name">
-            <input
-              autoComplete="name"
-              required
-              value={person.name}
-              onChange={(event) => setPerson({ ...person, name: event.target.value })}
+          <FormFields form={form} person={person} set={(changes) => setPerson({ ...person, ...changes })} />
+          {hasField(form, "phone") && (
+            <TextConsent
+              on={person.textConsent}
+              set={(value) => setPerson({ ...person, textConsent: value })}
             />
-          </Field>
-          <Field label="Email">
-            <input
-              type="email"
-              autoComplete="email"
-              required
-              value={person.email}
-              onChange={(event) => setPerson({ ...person, email: event.target.value })}
-            />
-          </Field>
+          )}
           <Trap set={(value) => setPerson({ ...person, website: value })} />
           <p className="small" style={{ marginTop: 12 }}>
             {"We’ll also send a few short tips. Stop them any time. See our "}
@@ -417,7 +418,7 @@ export function Value({ settings, trade, first, hero }) {
           )}
           <p style={{ marginTop: 18 }}>
             <button className="btn solid wide" disabled={busy}>
-              {busy ? "One moment…" : info.cpl ? "Show me what it costs" : "Email me my results"}
+              {busy ? "One moment…" : info.cpl ? form.button : "Email me my results"}
             </button>
           </p>
         </form>

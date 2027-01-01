@@ -2,9 +2,11 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Choices, Field, TextConsent, Trap } from "@/components/Fields";
+import { Choices, TextConsent, Trap } from "@/components/Fields";
+import { FormFields, nobody, useForm } from "@/components/FormFields";
 import { loadTimes, saveBooking } from "@/lib/api";
 import { useSiteData } from "@/components/SiteData";
+import { formProblem } from "@/lib/form-check";
 import { readVisitor, saveVisitor } from "@/lib/visitor";
 
 const dayLabel = (date) =>
@@ -12,15 +14,6 @@ const dayLabel = (date) =>
 
 const timeLabel = (date) =>
   new Date(date).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
-
-/** What is missing, and the field it is in. */
-const personProblem = ({ name, email, phone }) => {
-  if (!name.trim()) return ["Add your name.", "name"];
-  if (!/^\S+@\S+\.\S+$/.test(email)) return ["Check your email address.", "email"];
-  return phone.replace(/\D/g, "").replace(/^1/, "").length === 10
-    ? [""]
-    : ["Enter a 10-digit phone number.", "tel"];
-};
 
 /** The Calendly calendar, on our own page. `onBooked` is called once for each booking. */
 function Calendly({ url, plan, onBooked }) {
@@ -97,7 +90,8 @@ export function Calendar({ token, inPerson, plan, covers = true }) {
   const [day, setDay] = useState("");
   const [slot, setSlot] = useState("");
   const [mode, setMode] = useState(inPerson ? "in-person" : "online");
-  const [person, setPerson] = useState({ name: "", email: "", phone: "", textConsent: false, website: "" });
+  const form = useForm("booking");
+  const [person, setPerson] = useState(nobody);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [cancelled, setCancelled] = useState(false);
@@ -239,7 +233,8 @@ END:VCALENDAR`;
   const useOwn = !calendly || moving;
   return (
     <div ref={boxRef}>
-      <h3 style={{ fontSize: 25 }}>{moving ? "Pick a new time" : "Pick a time for your call"}</h3>
+      <h3 style={{ fontSize: 25 }}>{moving ? "Pick a new time" : form.heading}</h3>
+      {form.intro && !moving && <p className="mt-s">{form.intro}</p>}
       {cancelled && (
         <p className="mt-s" role="status">
           Your call is cancelled. You can pick a new time below.
@@ -317,29 +312,7 @@ END:VCALENDAR`;
       )}
       {slot && !known && (
         <>
-          <Field label="Your name">
-            <input
-              autoComplete="name"
-              value={person.name}
-              onChange={(event) => setPerson({ ...person, name: event.target.value })}
-            />
-          </Field>
-          <Field label="Email">
-            <input
-              type="email"
-              autoComplete="email"
-              value={person.email}
-              onChange={(event) => setPerson({ ...person, email: event.target.value })}
-            />
-          </Field>
-          <Field label="Phone">
-            <input
-              type="tel"
-              autoComplete="tel"
-              value={person.phone}
-              onChange={(event) => setPerson({ ...person, phone: event.target.value })}
-            />
-          </Field>
+          <FormFields form={form} person={person} set={(changes) => setPerson({ ...person, ...changes })} />
           <TextConsent
             on={person.textConsent}
             set={(value) => setPerson({ ...person, textConsent: value })}
@@ -359,10 +332,10 @@ END:VCALENDAR`;
             className="btn solid wide"
             disabled={!slot || busy}
             onClick={async () => {
-              const [problem, field] = known ? [""] : personProblem(person);
+              const problem = known ? null : formProblem(form.fields, person);
               if (problem) {
-                setError(problem);
-                boxRef.current?.querySelector(`[autocomplete="${field}"]`)?.focus();
+                setError(problem[0]);
+                boxRef.current?.querySelector(`[name="${problem[1]}"]`)?.focus();
                 return;
               }
               setBusy(true);

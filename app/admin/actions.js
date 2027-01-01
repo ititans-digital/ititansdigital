@@ -9,10 +9,11 @@ import { checkPage, checkSection } from "@/lib/check";
 import { readBlog } from "@/lib/blog";
 import { contentFrom, getContent, readSaved } from "@/lib/content";
 import { defaults } from "@/lib/defaults";
-import { changeContent, changeMany, readHistory } from "@/lib/edit";
+import { changeContent, changeMany, readHistory, versionOf } from "@/lib/edit";
+import { isEmail } from "@/lib/forms";
 import { changeLeads } from "@/lib/leads";
 import { tooMany } from "@/lib/limit";
-import { alertAddresses, changeMail, isEmail, readMail, retryAll, sendNow, sendWaiting } from "@/lib/mail";
+import { alertAddresses, changeMail, mailWay, readMail, retryAll, sendNow, sendWaiting } from "@/lib/mail";
 import { listPictures, pictureName, pictureType } from "@/lib/pictures";
 import {
   changeGoogle,
@@ -72,6 +73,49 @@ export async function saveSection(key, value, version) {
   const result = checkSection(key, value, await getContent());
   if (result.problems.length) return fail(...result.problems);
   return { ...(await changeContent(key, () => result.value, { version })), value: result.value };
+}
+
+/**
+ * Saves one form. `value.emails` is the list on the screen: when it is the same as the usual addresses, the form
+ * keeps following those. `booking` has the Calendly address and the hours, which are saved with the settings.
+ */
+export async function saveForm(id, value, versions, booking) {
+  await requireAdmin();
+  const key = `form.${id}`;
+  if (!known(key) || !value || typeof value !== "object") return fail("Unknown form.");
+  const [content, usual] = await Promise.all([getContent(), alertAddresses()]);
+  const { settings } = content;
+  const typed = [value.emails ?? []]
+    .flat()
+    .map((email) => String(email).trim())
+    .filter(Boolean);
+  if (value.alerts && !typed.length) return fail("Add at least one email address, or turn the emails off.");
+  const sorted = (list) => list.map((email) => email.toLowerCase()).sort().join();
+  const emails = sorted(typed) === sorted(usual) ? [] : typed;
+  const result = checkSection(key, { ...value, emails }, content);
+  const problems = [...result.problems];
+  const changes = [{ key, version: versions?.form, change: () => result.value }];
+  if (id === "booking" && booking && typeof booking === "object") {
+    const next = { ...settings, booking: { ...settings.booking, ...booking } };
+    const checked = checkSection("settings", next, content);
+    problems.push(...checked.problems);
+    if (JSON.stringify(checked.value.booking) !== JSON.stringify(settings.booking))
+      changes.push({
+        key: "settings",
+        version: versions?.settings,
+        change: (saved) => ({ ...saved, booking: checked.value.booking }),
+      });
+  }
+  if (problems.length) return fail(...problems);
+  const reply = await changeMany(changes);
+  if (!reply.ok) return reply;
+  const [now, forSettings] = await Promise.all([getContent(), versionOf("settings")]);
+  return {
+    ok: true,
+    form: now.forms[id],
+    booking: id === "booking" ? now.settings.booking : undefined,
+    versions: { form: reply.version, settings: forSettings },
+  };
 }
 
 export async function resetSection(key) {
@@ -423,12 +467,29 @@ export async function saveMail(form) {
   if (!(await alertAddresses()).length)
     return fail("Fill in “Email for alerts” first, under Business, Plans and offer.");
   const mail = { on: true, host, port, user, password };
-  const { problem } = await sendNow(mail, {
+  return testMail(mail, mail);
+}
+
+/** Changes the address the hosting sends from, "" for its own. It is only saved after a test email went out. */
+export async function saveSender(typed) {
+  await requireAdmin();
+  const sender = String(typed ?? "").trim().slice(0, 300);
+  if (sender && !isEmail(sender)) return fail("Enter a real email address.");
+  const settings = await mailWay();
+  if (settings.way !== "hosting") return fail("Your hosting can’t send email by itself. Connect a mailbox.");
+  if (!(await alertAddresses()).length)
+    return fail("Fill in “Email for alerts” first, under Business, Plans and offer.");
+  return testMail({ ...settings, sender }, { sender });
+}
+
+/** Sends a test email. After that the change is saved, and everything that waits goes out too. */
+async function testMail(settings, change) {
+  const { problem } = await sendNow(settings, {
     subject: "Email alerts are on",
     text: "This is a test from your website. From now on you get an email here for every form.",
   });
   if (problem) return fail(problem);
-  await changeMail(mail);
+  await changeMail(change);
   await updateJson("outbox", { items: [] }, (data) => ({
     ...data,
     last: { at: new Date().toISOString(), problem: "" },
@@ -438,6 +499,7 @@ export async function saveMail(form) {
   return { ok: true };
 }
 
+/** Disconnects the mailbox. The hosting sends the emails then, if it can. */
 export async function turnOffMail() {
   await requireAdmin();
   await changeMail({ on: false, password: "" });

@@ -905,6 +905,16 @@ button {
   font-size: 16px;
   font-weight: 400;
 }
+.form-fields.beside {
+  grid-template-columns: repeat(auto-fit, minmax(max(min(100%, 220px), 50% - 8px), 1fr));
+  align-items: end;
+  gap: 0 16px;
+  display: grid;
+}
+.form-fields.beside > .whole,
+.form-fields.beside > .agree {
+  grid-column: 1 / -1;
+}
 .agree {
   color: var(--quiet);
   grid-template-columns: 24px 1fr;

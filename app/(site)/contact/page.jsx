@@ -79,7 +79,7 @@ export default async function ContactPage() {
         </div>
       </section>
       <Faq key="faq" at="contact.beforeYouBook" title={t.beforeYouBook} list={faqs.booking} />
-      <section key="write" className="band lilac">
+      <section key="write" className="band lilac" id="write">
         <div className="wrap narrow">
           <Heading level={2} at="contact.ratherWriteToUs" style={{ fontSize: 38 }}>
             {t.ratherWriteToUs}

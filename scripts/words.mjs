@@ -20,7 +20,13 @@ const places = {
   ],
   "Message form": ["components/ContactForm.jsx", "components/ContactDetails.jsx"],
   "Payment page": ["components/PayButton.jsx", "app/pay/[order]/[key]/page.jsx", "app/pay/layout.jsx"],
-  "Messages when something is wrong": ["lib/actions.js", "lib/api.js", "lib/payments.js"],
+  "Messages when something is wrong": [
+    "lib/form-check.js",
+    "components/FormFields.jsx",
+    "lib/actions.js",
+    "lib/api.js",
+    "lib/payments.js",
+  ],
   "Phone drawings": ["components/Phone.jsx"],
 };
 const used = Object.values(places).flat();
@@ -118,10 +124,12 @@ function collect(file) {
 }
 
 const seen = new Set();
-const list = Object.entries(places).map(([place, files]) => [
-  place,
-  files.flatMap(collect).filter((text) => !seen.has(text) && seen.add(text)),
-]);
+const list = Object.entries(places)
+  .map(([place, files]) => [
+    place,
+    files.flatMap(collect).filter((text) => !seen.has(text) && seen.add(text)),
+  ])
+  .filter(([, texts]) => texts.length);
 writeFileSync(
   "lib/wording/list.js",
   `/** Made by npm run words. Do not edit by hand. */\nexport const wordingList = ${JSON.stringify(list, null, 2)};\n`,
