@@ -9,23 +9,8 @@ import { requireAdmin } from "@/lib/auth";
 import { getContent } from "@/lib/content";
 import { readLeads } from "@/lib/leads";
 import { readPayments } from "@/lib/payments";
-import { showCall, showEvent, showPayment, showTime, statuses } from "@/lib/show";
+import { answerNames, showCall, showEvent, showPayment, showTime, statuses } from "@/lib/show";
 import { labelOf } from "@/lib/words-admin";
-
-const answerNames = {
-  trade: "Kind of business",
-  jobs: "Jobs wanted a month",
-  budget: "Ad budget a month ($)",
-  missed: "Missed calls in 10",
-  team: "Team size",
-  zip: "ZIP code",
-  jobValue: "Value of a job ($)",
-  company: "Company",
-  adSpend: "Ad spend a month ($)",
-  leadsPromised: "Leads promised",
-  dueToday: "Due today ($)",
-  regularFee: "Regular fee ($)",
-};
 
 const Details = ({ title, values }) =>
   Object.keys(values ?? {}).length > 0 && (

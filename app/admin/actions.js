@@ -12,6 +12,7 @@ import { defaults } from "@/lib/defaults";
 import { changeContent, changeMany, readHistory } from "@/lib/edit";
 import { changeLeads } from "@/lib/leads";
 import { tooMany } from "@/lib/limit";
+import { alertAddresses, changeMail, isEmail, readMail, retryAll, sendNow, sendWaiting } from "@/lib/mail";
 import { listPictures, pictureName, pictureType } from "@/lib/pictures";
 import {
   changeGoogle,
@@ -400,6 +401,46 @@ export async function removeCrmKey() {
   await requireAdmin();
   await changeCrm({ on: false, key: "" });
   revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/** Connects the mailbox that sends alerts. It is only kept after a test email went out. */
+export async function saveMail(form) {
+  await requireAdmin();
+  const get = (key) => String(form?.[key] ?? "").trim().slice(0, 300);
+  const user = get("user");
+  const host = get("host").toLowerCase();
+  const port = Number(get("port"));
+  const before = await readMail();
+  // Google shows an app password in groups of four letters.
+  const typed = /(^|\.)(gmail|google)\.com$/.test(host) ? get("password").replace(/\s+/g, "") : get("password");
+  // A saved password is never sent to another server than the one it was for.
+  const password = typed || (host === before.host && user === before.user ? before.password : "");
+  if (!isEmail(user)) return fail("Enter a real email address.");
+  if (!/^[a-z0-9.-]+$/.test(host)) return fail("The mail server looks like smtp.gmail.com.");
+  if (!(Number.isInteger(port) && port > 0 && port < 65536)) return fail("The port is a number, such as 465.");
+  if (!password) return fail("Paste the app password.");
+  if (!(await alertAddresses()).length)
+    return fail("Fill in “Email for alerts” first, under Business, Plans and offer.");
+  const mail = { on: true, host, port, user, password };
+  const { problem } = await sendNow(mail, {
+    subject: "Email alerts are on",
+    text: "This is a test from your website. From now on you get an email here for every form.",
+  });
+  if (problem) return fail(problem);
+  await changeMail(mail);
+  await updateJson("outbox", { items: [] }, (data) => ({
+    ...data,
+    last: { at: new Date().toISOString(), problem: "" },
+  }));
+  await retryAll();
+  await sendWaiting();
+  return { ok: true };
+}
+
+export async function turnOffMail() {
+  await requireAdmin();
+  await changeMail({ on: false, password: "" });
   return { ok: true };
 }
 

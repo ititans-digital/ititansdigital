@@ -23,7 +23,7 @@ npm start
 | Design | Colors (checked for contrast), logos, icons, fonts, button shape, extra CSS; menu and footer |
 | Business | Plans, prices, offer, booking hours, company details |
 | SEO | Site check with scores, title and description of each page, many pages at once, links, redirects, sitemap and robots.txt, automatic titles, facts for Google, tracking codes |
-| Settings | Open or close the website, history with Undo, backup and restore, database, password |
+| Settings | Open or close the website, email alerts, history with Undo, backup and restore, database, password |
 
 On a screen at least 1240 pixels wide, a live preview shows beside the text of a page. Click a text in it to change it.
 The preview isn't counted as a visit.
@@ -38,7 +38,7 @@ Everything goes through `lib/store.js`: to a MySQL database when one is connecte
 **With a database (Hostinger):** connect it in the dashboard under Settings, Database. That copies all data, pictures and videos to it, and keeps the connection in `data/database.json` on this computer. On the hosting, set the environment variable `DATABASE_URL` (`mysql://user:password@127.0.0.1:3306/name`), or `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` and `DB_PORT`. `npm run pack` makes the file to upload, without data or passwords. The tables are `ititans_data`, `ititans_files` and `ititans_pieces`.
 
 **Without a database:** everything the dashboard saves is in the `data` folder: `content.json` (changes to the website), `leads.json`,
-`stats.json`, `audit.json`, `history.json`, `testimonials` (videos), `indexnow.json`, `payments.json`, `crm.json` (secret CRM key), `google.json` (secret Google keys), `speed.json` (PageSpeed results), `blog.json` (blog posts), `admin.json` (password hash) and `media` (pictures).
+`stats.json`, `audit.json`, `history.json`, `testimonials` (videos), `indexnow.json`, `payments.json`, `crm.json` (secret CRM key), `mail.json` (secret mailbox password), `outbox.json` (emails that wait to be sent), `google.json` (secret Google keys), `speed.json` (PageSpeed results), `blog.json` (blog posts), `admin.json` (password hash) and `media` (pictures).
 
 - **Back this folder up.** It holds personal data and is left out of git.
 - Set `DATA_DIR` to keep it somewhere else.
@@ -54,6 +54,7 @@ Everything goes through `lib/store.js`: to a MySQL database when one is connecte
 | How saved changes are laid over the originals | `lib/content.js` |
 | What may be saved | `lib/check.js` |
 | Forms, bookings and orders on the server | `lib/actions.js` |
+| Email alerts to the team, and the list of emails that wait | `lib/alerts.js`, `lib/mail.js`, `instrumentation.js` |
 | Payments: the CRM, orders, and checks of open payments | `lib/crm.js`, `lib/payments.js`, `instrumentation.js` |
 | Heading levels and sizes to choose from | `lib/headings.js`, `components/Heading.jsx` |
 | Search Console and PageSpeed | `lib/google.js` |
@@ -70,7 +71,8 @@ Everything goes through `lib/store.js`: to a MySQL database when one is connecte
 ## Before going live
 
 - Copy the posts from WordPress one last time (Blog, Bring from WordPress) before the domain points here. The old website can’t be read after that.
-- No emails or texts are sent. Add sending to `lib/actions.js`.
+- Connect the mailbox in the dashboard under Settings, Email alerts. The team then gets an email for every form.
+  Visitors get no emails or texts yet. Add that to `lib/alerts.js`.
 - Paste the iTitans CRM key (`itw_…`) in the dashboard under Payments, or set `ITITANS_API_KEY` on the server.
   Tell iTitans the website's domain: payments only work there, over https. There is no test mode: agree a time with
   iTitans, pay a small real order and ask for a refund. Only the first payment is taken, not the monthly ones.
