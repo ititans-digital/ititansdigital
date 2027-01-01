@@ -2,7 +2,6 @@ import Link from "next/link";
 import { EmailIcon, HoursIcon, PhoneIcon, PlaceIcon } from "@/components/ContactIcons";
 import { OfficeAddress } from "@/components/OfficeAddress";
 import { getContent, getCopy } from "@/lib/content";
-import { fill } from "@/lib/text";
 
 /** These links of the company list go in the last line, next to the small print. */
 const isLegal = ([href]) => href === "/privacy" || href === "/terms";
@@ -76,11 +75,8 @@ export async function Footer() {
           <Links title={navigation.companyTitle} links={navigation.company.filter((item) => !isLegal(item))} />
         </div>
         <div className="foot-end">
-          <p>{fill(t.disclaimer, { company: site.name })}</p>
-          <div>
-            <span>© {site.name}</span>
-            <List links={navigation.company.filter(isLegal)} />
-          </div>
+          <span>© {site.name}</span>
+          <List links={navigation.company.filter(isLegal)} />
         </div>
       </div>
     </footer>

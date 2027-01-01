@@ -12,8 +12,9 @@ export default async function WordingPage({ searchParams }) {
   return (
     <>
       <PageHead title="Words in forms">
-        Labels, buttons and messages inside the forms, calculators, booking calendar and phone drawings. A
-        sentence with a number or link in the middle is split into parts.
+        Labels, buttons and messages inside the forms, calculators, booking calendar and phone drawings, and the
+        words around the drawings on service pages. A sentence with a number or link in the middle is split into
+        parts.
       </PageHead>
       <WordingForm
         list={wordingList}
