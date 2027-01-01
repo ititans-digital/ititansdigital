@@ -52,7 +52,7 @@ const stepHashes = ["", "#details", "#check"];
 const stepNames = ["Your goal and plan", "Your details", "Check and order"];
 
 export function Buy({ settings, start, live }) {
-  const { planFeatures } = useSiteData();
+  const { planFeatures, site } = useSiteData();
   const [planId, setPlanId] = useState(start);
   const [step, setStep] = useState(0);
   const [want, setWant] = useState({ trade: null, jobs: 6 });
@@ -190,10 +190,10 @@ export function Buy({ settings, start, live }) {
             {leads}
             {" new calls in 100 days. "}
             <strong>You haven’t been charged.</strong>
-            {" We’ll email "}
-            {person.email}
-            {" a secure payment link for "}
-            {money(pay.dueToday)}.
+            {" To make your first payment of "}
+            {money(pay.dueToday)}
+            {", call us at "}
+            <a href={site.phoneHref}>{site.phone}</a>.
           </p>
           {order.order ? (
             <p className="small">
@@ -583,7 +583,7 @@ export function Buy({ settings, start, live }) {
               <p className="small" style={{ marginTop: 12, textAlign: "center" }}>
                 {live
                   ? "You pay on our secure payment page. This website never sees your card number."
-                  : "You won’t be charged now. We’ll email you a secure payment link."}
+                  : "You won’t be charged now."}
               </p>
               <button type="button" className="text-btn" onClick={() => go(1)}>
                 Back
