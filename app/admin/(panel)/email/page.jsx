@@ -9,7 +9,7 @@ import { showTime } from "@/lib/show";
 
 export default async function EmailPage() {
   await requireAdmin();
-  const [mail, { way }, { items, last }, addresses] = await Promise.all([
+  const [mail, { way }, { items, last, log }, addresses] = await Promise.all([
     readMail(),
     mailWay(),
     readOutbox(),
@@ -41,12 +41,48 @@ export default async function EmailPage() {
         <p>
           To send one form to other people, open it under <Link href="/admin/forms">Forms</Link>.
         </p>
-        {way && last && !last.problem && (
-          <p className="hint">
-            Last email sent {showTime(last.at)}.{items.length > 0 && ` ${items.length} waiting to go out.`}
-          </p>
-        )}
       </section>
+      {log.length > 0 && (
+        <section className="panel">
+          <h2>Last emails</h2>
+          <p className="hint">
+            “Sent” means that your {way === "mailbox" ? "mailbox" : "hosting"} took the email. If you don’t see it in
+            the inbox, look in Spam.{items.length > 0 && ` ${items.length} waiting to go out.`}
+          </p>
+          <div className="scroll">
+            <table className="rows">
+              <thead>
+                <tr>
+                  <th scope="col">Email</th>
+                  <th scope="col">What happened</th>
+                  <th scope="col">To</th>
+                </tr>
+              </thead>
+              <tbody>
+                {log.map((email) => (
+                  <tr key={`${email.at} ${email.subject}`}>
+                    <td>
+                      {email.subject}
+                      <small>{showTime(email.at)}</small>
+                    </td>
+                    <td>
+                      {email.problem ? (
+                        <>
+                          <span className="tag">Not sent</span>
+                          <small>{email.problem}</small>
+                        </>
+                      ) : (
+                        <span className="tag won">Sent</span>
+                      )}
+                    </td>
+                    <td className="emails-cell">{email.to.join(", ")}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
       {way !== "mailbox" && (
         <section className="panel narrow">
           <h2>Sent by your hosting</h2>

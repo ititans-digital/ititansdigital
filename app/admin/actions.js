@@ -13,7 +13,16 @@ import { changeContent, changeMany, readHistory, versionOf } from "@/lib/edit";
 import { isEmail } from "@/lib/forms";
 import { changeLeads } from "@/lib/leads";
 import { tooMany } from "@/lib/limit";
-import { alertAddresses, changeMail, mailWay, readMail, retryAll, sendNow, sendWaiting } from "@/lib/mail";
+import {
+  alertAddresses,
+  changeMail,
+  mailWay,
+  noteEmail,
+  readMail,
+  retryAll,
+  sendNow,
+  sendWaiting,
+} from "@/lib/mail";
 import { listPictures, pictureName, pictureType } from "@/lib/pictures";
 import {
   changeGoogle,
@@ -484,15 +493,16 @@ export async function saveSender(typed) {
 
 /** Sends a test email. After that the change is saved, and everything that waits goes out too. */
 async function testMail(settings, change) {
-  const { problem } = await sendNow(settings, {
-    subject: "Email alerts are on",
+  const subject = "Email alerts are on";
+  const { to, problem } = await sendNow(settings, {
+    subject,
     text: "This is a test from your website. From now on you get an email here for every form.",
   });
   if (problem) return fail(problem);
   await changeMail(change);
   await updateJson("outbox", { items: [] }, (data) => ({
     ...data,
-    last: { at: new Date().toISOString(), problem: "" },
+    ...noteEmail(data, { subject, to }),
   }));
   await retryAll();
   await sendWaiting();
